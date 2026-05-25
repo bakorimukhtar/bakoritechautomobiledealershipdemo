@@ -1,0 +1,689 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://hpribekyiveubksebcku.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_kolOYXearayxj2JGUJ9AIw_4EU2pcNh";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+let session = null;
+
+// Raw rows from DB (sales with nested vehicle/stand/customer)
+let salesRows = [];
+
+// Aggregated rows for table
+let reportRows = [];
+
+// Pagination
+let page = 0;
+const PAGE_SIZE = 20;
+
+document.addEventListener("DOMContentLoaded", async () => {
+  // ---- auth/session UI ----
+  const userJson = localStorage.getItem("user");
+  if (!userJson) return (window.location.href = "../index.html");
+  session = JSON.parse(userJson);
+
+  const role = session.role || session.Role || "";
+  const fullName = session.full_name || session.fullname || session.FullName || "User";
+
+  setText("user-fullname", String(fullName).toUpperCase());
+  setText("user-role", String(role || "Staff"));
+  setText("user-initial", String(fullName || "U").charAt(0).toUpperCase());
+
+  document.getElementById("BtnLogout")?.addEventListener("click", logout);
+
+  // ---- sidebar mobile ----
+  document.getElementById("mobile-toggle")?.addEventListener("click", toggleSidebar);
+  document.getElementById("sidebar-overlay")?.addEventListener("click", closeSidebar);
+
+  // ---- controls ----
+  document.getElementById("BtnRefresh")?.addEventListener("click", refreshAll);
+  document.getElementById("BtnExportCSV")?.addEventListener("click", exportCurrentToCSV);
+
+  document.getElementById("BtnApply")?.addEventListener("click", () => {
+    page = 0;
+    rebuildAndRender();
+  });
+
+  document.getElementById("BtnClear")?.addEventListener("click", () => {
+    resetFilters();
+    page = 0;
+    rebuildAndRender();
+  });
+
+  document.getElementById("TxtSearchReport")?.addEventListener("input", () => {
+    page = 0;
+    renderTable();
+  });
+
+  document.getElementById("CmbSort")?.addEventListener("change", () => {
+    page = 0;
+    renderTable();
+  });
+
+  document.getElementById("BtnPrev")?.addEventListener("click", () => {
+    if (page > 0) page--;
+    renderTable();
+  });
+
+  document.getElementById("BtnNext")?.addEventListener("click", () => {
+    const totalPages = Math.ceil(getFilteredSortedRows().length / PAGE_SIZE);
+    if (page + 1 < totalPages) page++;
+    renderTable();
+  });
+
+  document.getElementById("CmbScope")?.addEventListener("change", onScopeChange);
+
+  // Initial load
+  await loadStands();
+  await refreshAll();
+});
+
+function logout() {
+  localStorage.removeItem("user");
+  window.location.replace("../index.html");
+}
+
+function toggleSidebar() {
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("sidebar-overlay");
+  if (!sidebar || !overlay) return;
+  sidebar.classList.toggle("-translate-x-full");
+  overlay.classList.toggle("hidden");
+}
+
+function closeSidebar() {
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("sidebar-overlay");
+  if (!sidebar || !overlay) return;
+  sidebar.classList.add("-translate-x-full");
+  overlay.classList.add("hidden");
+}
+
+// -------------------------
+// Loaders
+// -------------------------
+async function loadStands() {
+  const sel = document.getElementById("CmbStand");
+  if (!sel) return;
+
+  const { data, error } = await supabase
+    .from("vehicle_stands")
+    .select("id, stand_name, location")
+    .order("stand_name", { ascending: true });
+
+  if (error) {
+    console.error(error);
+    sel.innerHTML = `<option value="">Failed to load stands</option>`;
+    return;
+  }
+
+  const stands = data || [];
+  sel.innerHTML = `<option value="">Select stand</option>` + stands.map(s =>
+    `<option value="${escapeAttr(s.id)}">${escapeHtml(s.stand_name)}${s.location ? ` • ${escapeHtml(s.location)}` : ""}</option>`
+  ).join("");
+
+  // Disable stand by default if scope=ALL
+  onScopeChange();
+}
+
+async function refreshAll() {
+  setTableLoading("Loading report...");
+  setText("TxtTableMeta", "Loading report...", false);
+
+  try {
+    await loadSalesRows();
+    populateSaleYears();
+    rebuildAndRender();
+  } catch (e) {
+    console.error(e);
+    setTableEmpty("Failed to load reports.");
+    setText("TxtTableMeta", "Failed to load report.", false);
+  }
+}
+
+async function loadSalesRows() {
+  // We use created_at year as "sale year".
+  // Pull ACTIVE + COMPLETED because you asked for performance; you can switch to COMPLETED only.
+  const { data, error } = await supabase
+    .from("vehicle_sales")
+    .select(`
+      id,
+      sale_code,
+      status,
+      stand_id,
+      vehicle_id,
+      final_price,
+      amount_paid,
+      payment_mode,
+      created_at,
+      completed_at,
+      vehicles:vehicle_id (
+        id,
+        stand_id,
+        brand,
+        model,
+        year,
+        created_at
+      ),
+      stands:stand_id (
+        id,
+        stand_name,
+        location
+      ),
+      customers:customer_id (
+        id,
+        customer_code,
+        full_name,
+        phone
+      )
+    `)
+    .in("status", ["ACTIVE", "COMPLETED"])
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  salesRows = data || [];
+}
+
+// -------------------------
+// Filters / UI behavior
+// -------------------------
+function onScopeChange() {
+  const scope = String(document.getElementById("CmbScope")?.value || "ALL");
+  const standSel = document.getElementById("CmbStand");
+  if (!standSel) return;
+
+  const enabled = scope === "STAND";
+  standSel.disabled = !enabled;
+  standSel.classList.toggle("opacity-50", !enabled);
+  standSel.classList.toggle("cursor-not-allowed", !enabled);
+
+  if (!enabled) standSel.value = "";
+}
+
+function resetFilters() {
+  const scope = document.getElementById("CmbScope");
+  const stand = document.getElementById("CmbStand");
+  const year = document.getElementById("CmbSaleYear");
+  const group = document.getElementById("CmbGroupBy");
+  const search = document.getElementById("TxtSearchReport");
+  const sort = document.getElementById("CmbSort");
+
+  if (scope) scope.value = "ALL";
+  if (stand) stand.value = "";
+  if (year) year.value = "ALL";
+  if (group) group.value = "BRAND";
+  if (search) search.value = "";
+  if (sort) sort.value = "UNITS_DESC";
+
+  onScopeChange();
+}
+
+function populateSaleYears() {
+  const sel = document.getElementById("CmbSaleYear");
+  if (!sel) return;
+
+  const years = new Set();
+  for (const r of salesRows) {
+    const y = safeYearFromDate(r.created_at);
+    if (y) years.add(y);
+  }
+
+  const sorted = Array.from(years).sort((a, b) => b - a);
+  sel.innerHTML = `<option value="ALL" selected>All years</option>` + sorted.map(y =>
+    `<option value="${y}">${y}</option>`
+  ).join("");
+}
+
+// -------------------------
+// Aggregation
+// -------------------------
+function rebuildAndRender() {
+  // Build aggregated rows from filtered salesRows (scope/year)
+  const filteredSales = getFilteredSalesRows();
+  reportRows = aggregateSales(filteredSales);
+
+  // KPIs
+  renderKpis(filteredSales);
+
+  // Meta
+  const scope = String(document.getElementById("CmbScope")?.value || "ALL");
+  const standIdVal = String(document.getElementById("CmbStand")?.value || "");
+  const yearVal = String(document.getElementById("CmbSaleYear")?.value || "ALL");
+  const groupBy = String(document.getElementById("CmbGroupBy")?.value || "BRAND");
+
+  const standLabel = scope === "STAND" ? (getStandNameById(standIdVal) || "Selected stand") : "All stands";
+  const yearLabel = yearVal === "ALL" ? "All years" : yearVal;
+  setText("TxtTableMeta", `${standLabel} • ${yearLabel} • Group by: ${prettyGroupBy(groupBy)}`, false);
+
+  page = 0;
+  renderTable();
+}
+
+function getFilteredSalesRows() {
+  const scope = String(document.getElementById("CmbScope")?.value || "ALL");
+  const standSel = String(document.getElementById("CmbStand")?.value || "");
+  const yearSel = String(document.getElementById("CmbSaleYear")?.value || "ALL");
+
+  return (salesRows || []).filter(r => {
+    // Require vehicle row for grouping
+    if (!r.vehicles) return false;
+
+    if (scope === "STAND") {
+      if (!standSel) return false;
+      if (String(r.stand_id) !== String(standSel)) return false;
+    }
+
+    if (yearSel !== "ALL") {
+      const y = safeYearFromDate(r.created_at);
+      if (String(y) !== String(yearSel)) return false;
+    }
+
+    return true;
+  });
+}
+
+function aggregateSales(rows) {
+  const groupBy = String(document.getElementById("CmbGroupBy")?.value || "BRAND");
+
+  const map = new Map();
+  for (const r of rows) {
+    const v = r.vehicles || {};
+    const s = r.stands || {};
+
+    const groupKey = buildGroupKey(groupBy, v);
+    const standKey = `${s.id || r.stand_id || ""}`; // stable
+
+    // We aggregate per group AND per stand (so owner can compare stand performance)
+    const key = `${groupKey}__stand:${standKey}`;
+
+    if (!map.has(key)) {
+      map.set(key, {
+        key,
+        groupKey,
+        groupLabel: buildGroupLabel(groupBy, v),
+        standId: s.id || r.stand_id || null,
+        standName: s.stand_name || "—",
+        units: 0,
+        revenue: 0,
+        avgDays: null,     // computed later
+        _daysSum: 0,
+        _daysCount: 0,
+        topBuyerName: "—",
+        _buyerCount: new Map(), // buyerId -> count
+        lastSaleAt: null
+      });
+    }
+
+    const agg = map.get(key);
+
+    // Units: count each sale record as one unit
+    agg.units += 1;
+
+    // Revenue: sum final_price
+    agg.revenue += Number(r.final_price || 0);
+
+    // Days to sell: sale.created_at - vehicle.created_at
+    const days = diffDays(v.created_at, r.created_at);
+    if (Number.isFinite(days)) {
+      agg._daysSum += days;
+      agg._daysCount += 1;
+    }
+
+    // last sale date
+    const saleDate = safeDate(r.created_at);
+    if (saleDate) {
+      if (!agg.lastSaleAt || saleDate > agg.lastSaleAt) agg.lastSaleAt = saleDate;
+    }
+
+    // top buyer
+    const buyer = r.customers || null;
+    if (buyer?.id) {
+      const prev = agg._buyerCount.get(buyer.id) || 0;
+      agg._buyerCount.set(buyer.id, prev + 1);
+    }
+
+    // keep standName updated
+    if (s?.stand_name) agg.standName = s.stand_name;
+  }
+
+  // finalize computed fields (avgDays, topBuyer)
+  const out = Array.from(map.values()).map(x => {
+    x.avgDays = x._daysCount ? (x._daysSum / x._daysCount) : null;
+
+    // top buyer name from buyerCount map (we need names: use rows scan once per key)
+    if (x._buyerCount.size) {
+      let bestId = null;
+      let bestCount = -1;
+      for (const [bid, cnt] of x._buyerCount.entries()) {
+        if (cnt > bestCount) {
+          bestCount = cnt;
+          bestId = bid;
+        }
+      }
+      if (bestId) {
+        // find name in source rows quickly
+        const name = findBuyerNameInRows(rows, bestId);
+        x.topBuyerName = name || "—";
+      }
+    }
+
+    return x;
+  });
+
+  return out;
+}
+
+function buildGroupKey(groupBy, v) {
+  const brand = String(v.brand || "").trim();
+  const model = String(v.model || "").trim();
+  const year = v.year != null ? String(v.year) : "";
+
+  if (groupBy === "BRAND") return `brand:${brand || "—"}`;
+  if (groupBy === "MODEL") return `model:${(brand ? brand + " " : "") + (model || "—")}`; // brand+model helps uniqueness
+  if (groupBy === "YEAR") return `year:${year || "—"}`;
+  return `bmy:${brand || "—"}|${model || "—"}|${year || "—"}`; // BRAND_MODEL_YEAR
+}
+
+function buildGroupLabel(groupBy, v) {
+  const brand = String(v.brand || "—").trim() || "—";
+  const model = String(v.model || "—").trim() || "—";
+  const year = v.year != null ? String(v.year) : "—";
+
+  if (groupBy === "BRAND") return brand;
+  if (groupBy === "MODEL") return `${brand} ${model}`.trim();
+  if (groupBy === "YEAR") return year;
+  return `${brand} ${model} • ${year}`.trim();
+}
+
+function prettyGroupBy(groupBy) {
+  if (groupBy === "BRAND") return "Brand";
+  if (groupBy === "MODEL") return "Model";
+  if (groupBy === "YEAR") return "Vehicle year";
+  return "Brand + Model + Year";
+}
+
+// -------------------------
+// Render KPI + table
+// -------------------------
+function renderKpis(filteredSales) {
+  const totalSales = filteredSales.length;
+  const revenue = filteredSales.reduce((sum, r) => sum + Number(r.final_price || 0), 0);
+
+  // avg days across all filtered sales
+  let daysSum = 0;
+  let daysCount = 0;
+  for (const r of filteredSales) {
+    const v = r.vehicles || {};
+    const d = diffDays(v.created_at, r.created_at);
+    if (Number.isFinite(d)) {
+      daysSum += d;
+      daysCount++;
+    }
+  }
+  const avgDays = daysCount ? (daysSum / daysCount) : null;
+
+  setText("KpiTotalSales", String(totalSales), false);
+  setText("KpiRevenue", money(revenue), false);
+  setText("KpiAvgDays", avgDays == null ? "—" : `${Math.round(avgDays)} days`, false);
+}
+
+function renderTable() {
+  const body = document.getElementById("ReportsTableBody");
+  if (!body) return;
+
+  const rows = getFilteredSortedRows();
+
+  const total = rows.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (page >= totalPages) page = totalPages - 1;
+
+  const from = page * PAGE_SIZE;
+  const to = Math.min(total, from + PAGE_SIZE);
+  const pageRows = rows.slice(from, to);
+
+  if (!pageRows.length) {
+    setTableEmpty("No data for selected filters.");
+    setText("TxtFooterMeta", "0 rows", false);
+    return;
+  }
+
+  body.innerHTML = pageRows.map(r => {
+    const avgDaysText = r.avgDays == null ? "—" : `${Math.round(r.avgDays)} days`;
+    const lastSaleText = r.lastSaleAt ? formatDate(r.lastSaleAt) : "—";
+
+    return `
+      <tr class="hover:bg-gray-50/60">
+        <td class="px-4 py-3">
+          <div class="truncate max-w-[220px] font-extrabold text-gray-900">${escapeHtml(r.groupLabel)}</div>
+          <div class="text-[10px] text-gray-400 font-semibold uppercase tracking-widest mt-1 truncate">
+            ${escapeHtml(r.groupKey)}
+          </div>
+        </td>
+
+        <td class="px-4 py-3">
+          <div class="truncate max-w-[180px] font-semibold text-gray-900">${escapeHtml(r.standName || "—")}</div>
+          <div class="text-[10px] text-gray-400 font-semibold uppercase tracking-widest mt-1">
+            ID: ${escapeHtml(r.standId ?? "—")}
+          </div>
+        </td>
+
+        <td class="px-4 py-3 text-right font-extrabold text-gray-900">${escapeHtml(String(r.units))}</td>
+
+        <td class="px-4 py-3 text-right font-extrabold text-emerald-700">${escapeHtml(money(r.revenue))}</td>
+
+        <td class="px-4 py-3 text-right font-extrabold text-sky-700">${escapeHtml(avgDaysText)}</td>
+
+        <td class="px-4 py-3">
+          <div class="truncate max-w-[200px] font-semibold text-gray-900">${escapeHtml(r.topBuyerName || "—")}</div>
+        </td>
+
+        <td class="px-4 py-3">
+          <div class="font-semibold text-gray-900">${escapeHtml(lastSaleText)}</div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  setText("TxtFooterMeta", `Showing ${from + 1}-${to} of ${total} rows • Page ${page + 1} / ${totalPages}`, false);
+}
+
+function getFilteredSortedRows() {
+  const term = String(document.getElementById("TxtSearchReport")?.value || "").trim().toLowerCase();
+  const sort = String(document.getElementById("CmbSort")?.value || "UNITS_DESC");
+
+  let rows = [...(reportRows || [])];
+
+  if (term) {
+    rows = rows.filter(r => {
+      const hay = [
+        r.groupLabel,
+        r.groupKey,
+        r.standName,
+        r.topBuyerName,
+        r.units,
+        r.revenue,
+        r.avgDays
+      ].map(x => String(x || "").toLowerCase()).join(" ");
+      return hay.includes(term);
+    });
+  }
+
+  rows.sort((a, b) => {
+    if (sort === "UNITS_ASC") return (a.units - b.units);
+    if (sort === "UNITS_DESC") return (b.units - a.units);
+
+    if (sort === "REVENUE_ASC") return (a.revenue - b.revenue);
+    if (sort === "REVENUE_DESC") return (b.revenue - a.revenue);
+
+    if (sort === "AVG_DAYS_ASC") return (safeNum(a.avgDays) - safeNum(b.avgDays));
+    if (sort === "AVG_DAYS_DESC") return (safeNum(b.avgDays) - safeNum(a.avgDays));
+
+    return (b.units - a.units);
+  });
+
+  return rows;
+}
+
+// -------------------------
+// CSV Export
+// -------------------------
+function exportCurrentToCSV() {
+  const rows = getFilteredSortedRows();
+
+  if (!rows.length) {
+    alert("No rows to export.");
+    return;
+  }
+
+  const header = [
+    "group",
+    "stand_name",
+    "stand_id",
+    "units_sold",
+    "revenue_ngn",
+    "avg_days_to_sell",
+    "top_buyer",
+    "last_sale_date"
+  ];
+
+  const lines = [header.join(",")];
+
+  for (const r of rows) {
+    lines.push([
+      csvCell(r.groupLabel),
+      csvCell(r.standName),
+      csvCell(r.standId),
+      csvCell(r.units),
+      csvCell(Math.round(Number(r.revenue || 0))),
+      csvCell(r.avgDays == null ? "" : Math.round(r.avgDays)),
+      csvCell(r.topBuyerName),
+      csvCell(r.lastSaleAt ? formatDate(r.lastSaleAt) : "")
+    ].join(","));
+  }
+
+  const csv = lines.join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+
+  const scope = String(document.getElementById("CmbScope")?.value || "ALL");
+  const stand = String(document.getElementById("CmbStand")?.value || "");
+  const year = String(document.getElementById("CmbSaleYear")?.value || "ALL");
+  const groupBy = String(document.getElementById("CmbGroupBy")?.value || "BRAND");
+
+  const fileName = `reports_${scope}${stand ? `_stand_${stand}` : ""}_${year}_${groupBy}.csv`;
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// -------------------------
+// Helpers
+// -------------------------
+function getStandNameById(id) {
+  const sel = document.getElementById("CmbStand");
+  if (!sel) return null;
+  const opt = Array.from(sel.options).find(o => String(o.value) === String(id));
+  return opt?.textContent || null;
+}
+
+function setTableLoading(message) {
+  const body = document.getElementById("ReportsTableBody");
+  if (!body) return;
+  body.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-gray-400 text-sm">${escapeHtml(message)}</td></tr>`;
+}
+
+function setTableEmpty(message) {
+  const body = document.getElementById("ReportsTableBody");
+  if (!body) return;
+  body.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-gray-400 text-sm">${escapeHtml(message)}</td></tr>`;
+}
+
+function setText(id, text, hidden) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text ?? "";
+  if (hidden) el.classList.add("hidden");
+  else el.classList.remove("hidden");
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function escapeAttr(str) {
+  return String(str || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function safeYearFromDate(ts) {
+  const d = safeDate(ts);
+  return d ? d.getFullYear() : null;
+}
+
+function safeDate(ts) {
+  if (!ts) return null;
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return null;
+  return d;
+}
+
+function diffDays(fromTs, toTs) {
+  const a = safeDate(fromTs);
+  const b = safeDate(toTs);
+  if (!a || !b) return NaN;
+  const ms = b.getTime() - a.getTime();
+  if (!Number.isFinite(ms)) return NaN;
+  return Math.round(ms / (1000 * 60 * 60 * 24));
+}
+
+function money(n) {
+  const num = Number(n);
+  if (!Number.isFinite(num)) return "₦0";
+  return new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(num);
+}
+
+function formatDate(d) {
+  const dt = d instanceof Date ? d : new Date(d);
+  if (Number.isNaN(dt.getTime())) return "—";
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Lagos",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(dt);
+}
+
+function safeNum(v) {
+  const n = Number(v);
+  // treat null/NaN as +infinity for "fastest" sorts
+  if (!Number.isFinite(n)) return Number.POSITIVE_INFINITY;
+  return n;
+}
+
+function findBuyerNameInRows(rows, buyerId) {
+  for (const r of rows) {
+    if (r?.customers?.id === buyerId) return r.customers.full_name || "—";
+  }
+  return null;
+}
+
+function csvCell(v) {
+  // Wrap in quotes + escape quotes
+  const s = String(v ?? "");
+  return `"${s.replaceAll('"', '""')}"`;
+}

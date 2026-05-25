@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Discounts | BakoriTech Automobiles</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #f8fafc; }
+    .brand-gradient { background: linear-gradient(135deg, #0b0f17, #000000); }
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #111827; border-radius: 999px; }
+  </style>
+</head>
+
+<body class="min-h-screen bg-[#f8fafc]">
+  <!-- Top bar -->
+  <header class="bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="dashboard.html"
+          class="inline-flex items-center px-4 py-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-900 text-[10px] font-bold uppercase tracking-widest transition-all">
+          <i class="fas fa-arrow-left mr-2"></i> Return to Dashboard
+        </a>
+
+        <div class="hidden sm:flex w-11 h-11 rounded-2xl bg-black items-center justify-center shadow-sm">
+          <i class="fas fa-tags text-white"></i>
+        </div>
+
+        <div>
+          <h1 class="text-lg lg:text-xl font-bold text-gray-900 tracking-tight">Discounts Management</h1>
+          <p class="text-[10px] lg:text-xs text-gray-500 font-medium uppercase tracking-widest">
+            Create and manage discount codes
+          </p>
+        </div>
+      </div>
+
+      <!-- logged user chip -->
+      <div class="flex items-center gap-3">
+        <div class="hidden md:flex items-center gap-3 px-3 py-2 rounded-2xl bg-gray-50 border border-gray-200">
+          <div id="user-initial"
+            class="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center font-extrabold text-sm">
+            U
+          </div>
+          <div class="leading-tight">
+            <p id="user-fullname" class="text-[11px] font-extrabold text-gray-900 uppercase truncate max-w-[180px]">Loading...</p>
+            <p id="user-role" class="text-[10px] font-semibold text-gray-500 uppercase tracking-widest">Loading...</p>
+          </div>
+        </div>
+
+        <button onclick="logout()"
+          class="inline-flex items-center px-4 py-2 rounded-xl bg-black hover:bg-gray-900 text-white text-[10px] font-bold uppercase tracking-widest transition-all">
+          <i class="fas fa-right-from-bracket mr-2"></i> Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 lg:px-8 py-6 space-y-6 custom-scrollbar">
+    <!-- FORM CARD -->
+    <div class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-5 lg:p-6 space-y-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+            <i class="fas fa-pen-to-square text-gray-900"></i>
+            <span>Create / Update Discount</span>
+          </h2>
+          <p class="text-xs text-gray-500 mt-1">
+            Define discount codes, values and validity period.
+          </p>
+        </div>
+
+        <span id="FormMode"
+          class="text-[10px] px-3 py-1 rounded-full bg-gray-100 text-gray-600 font-extrabold uppercase tracking-widest">
+          New
+        </span>
+      </div>
+
+      <input type="hidden" id="DiscountId" />
+
+      <!-- Row 1 -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-[12px] font-semibold text-gray-600 mb-1">Discount Name *</label>
+          <input id="TxtDiscountName" type="text"
+            class="w-full h-10 px-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+            placeholder="e.g. January Promo">
+        </div>
+
+        <div>
+          <label class="block text-[12px] font-semibold text-gray-600 mb-1">Discount Code *</label>
+          <div class="flex">
+            <input id="TxtDiscountCode" type="text"
+              class="flex-1 h-10 px-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+              placeholder="e.g. BK-8H2K9P">
+            <button id="BtnGenerateCode" type="button"
+              class="ml-2 px-3 h-10 bg-gray-900 hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1 uppercase tracking-widest">
+              <i class="fas fa-wand-magic-sparkles text-xs"></i>
+              <span>Generate</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[12px] font-semibold text-gray-600 mb-1">Discount Type *</label>
+          <select id="CmbDiscountType"
+            class="w-full h-10 px-3 text-xs border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-black">
+            <option value="PERCENTAGE" selected>Percentage</option>
+            <option value="AMOUNT">Fixed Amount</option>
+          </select>
+        </div>
+
+        <div>
+          <label id="LblValue" class="block text-[12px] font-semibold text-gray-600 mb-1">Percentage (%) *</label>
+          <input id="TxtDiscountValue" type="number" step="0.01"
+            class="w-full h-10 px-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+            placeholder="0">
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-[12px] font-semibold text-gray-600 mb-1">Start Date</label>
+          <input id="DpStartDate" type="date"
+            class="w-full h-10 px-3 text-xs border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-black">
+        </div>
+
+        <div>
+          <label class="block text-[12px] font-semibold text-gray-600 mb-1">End Date (Expiry)</label>
+          <input id="DpEndDate" type="date"
+            class="w-full h-10 px-3 text-xs border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-black">
+        </div>
+
+        <div>
+          <label class="block text-[12px] font-semibold text-gray-600 mb-1">Max Uses</label>
+          <input id="TxtMaxUses" type="number" min="0"
+            class="w-full h-10 px-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+            placeholder="Leave empty for unlimited">
+        </div>
+
+        <div>
+          <label class="block text-[12px] font-semibold text-gray-600 mb-1">Status</label>
+          <div class="w-full h-10 px-3 border border-gray-200 rounded-lg flex items-center bg-gray-50">
+            <input id="ChkIsActive" type="checkbox" class="mr-2" checked>
+            <span class="text-sm font-semibold text-gray-900">Active</span>
+          </div>
+        </div>
+      </div>
+
+      <p id="FormError" class="hidden text-[11px] font-bold text-red-600"></p>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button id="BtnClearForm" type="button"
+          class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-[11px] font-bold text-gray-700 rounded-lg border border-gray-200 flex items-center gap-2 uppercase tracking-widest">
+          <i class="fas fa-rotate-left text-xs"></i>
+          <span>Clear Form</span>
+        </button>
+
+        <button id="BtnSaveDiscount" type="button"
+          class="px-5 py-2.5 bg-black hover:bg-gray-900 text-[11px] font-extrabold text-white rounded-lg flex items-center gap-2 uppercase tracking-widest">
+          <i class="fas fa-floppy-disk text-xs"></i>
+          <span>Save Discount</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- LIST CARD -->
+    <div class="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
+      <div class="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-50">
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-bold text-gray-900 flex items-center gap-2">
+            <i class="fas fa-list text-gray-900"></i>
+            <span>All Discounts</span>
+          </h3>
+          <span class="inline-flex items-center justify-center px-2 py-0.5 rounded bg-black text-[10px] font-bold text-white"
+            id="TxtDiscountCount">0</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="BtnDelete" type="button"
+            class="hidden px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[10px] font-bold uppercase tracking-widest">
+            <i class="fas fa-trash mr-2"></i> Delete
+          </button>
+          <p class="text-[11px] text-gray-400">Click a row to edit.</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="bg-gray-50/60 text-gray-500 font-semibold uppercase border-b">
+            <tr>
+              <th class="px-4 py-3">Code</th>
+              <th class="px-4 py-3">Name</th>
+              <th class="px-4 py-3">Type</th>
+              <th class="px-4 py-3">Value</th>
+              <th class="px-4 py-3">Start Date</th>
+              <th class="px-4 py-3">End Date</th>
+              <th class="px-4 py-3 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="DiscountsTableBody" class="divide-y divide-gray-50">
+            <tr>
+              <td colspan="7" class="py-6 text-center text-gray-400 text-sm">
+                Loading discounts...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="text-center pt-2">
+      <p class="text-xs text-gray-400">© 2026 BakoriTech Automobiles. All rights reserved.</p>
+    </div>
+  </main>
+
+  <script type="module" src="js/discounts.js"></script>
+</body>
+</html>

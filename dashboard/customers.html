@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customers | BakoriTech Automobiles</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #f8fafc; }
+    .brand-gradient { background: linear-gradient(135deg, #0b0f17, #000000); }
+    .sidebar { transition: transform 0.3s ease; }
+
+    .nav-link {
+      color: rgba(255,255,255,0.70);
+      transition: all 0.2s ease;
+      border-left: 4px solid transparent;
+    }
+    .nav-link:hover,
+    .nav-link.active {
+      background-color: rgba(255,255,255,0.08);
+      color: #ffffff;
+      border-left-color: #ffffff;
+    }
+
+    .table-container { scrollbar-width: thin; }
+    .logo-sm { width: 64px; height: auto; filter: grayscale(1) contrast(1.1); }
+  </style>
+</head>
+
+<body class="flex h-screen overflow-hidden">
+  <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar"
+    class="sidebar w-72 flex-shrink-0 flex flex-col z-50 fixed inset-y-0 left-0 lg:relative lg:translate-x-0 -translate-x-full shadow-2xl lg:shadow-none brand-gradient text-white overflow-hidden">
+
+    <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+      <svg width="100%" height="100%">
+        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="1" />
+        </pattern>
+        <rect width="100%" height="100%" fill="url(#grid)" />
+      </svg>
+    </div>
+
+    <div class="relative z-10 p-6 border-b border-white/10">
+      <div class="flex items-center justify-center gap-3">
+        <img src="../logo.png" alt="BakoriTech" class="logo-sm" />
+        <div class="text-left">
+          <h2 class="text-white text-lg font-extrabold tracking-widest uppercase">BakoriTech</h2>
+          <p class="text-[10px] text-white/70 uppercase tracking-widest -mt-0.5">
+            Automobiles Dealership
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-4 flex justify-center gap-2">
+        <span class="px-3 py-1 bg-white/10 rounded-full text-[10px] border border-white/10 uppercase tracking-widest">
+          Dealership Portal
+        </span>
+        <span class="px-3 py-1 bg-white/10 rounded-full text-[10px] border border-white/10 uppercase tracking-widest">
+          Staff Access
+        </span>
+      </div>
+    </div>
+
+    <nav class="relative z-10 flex-1 mt-4 space-y-1 px-3 overflow-y-auto pb-3">
+      <a href="dashboard.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-th-large w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Dashboard</span>
+      </a>
+
+      <a href="vehicles.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-car w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Vehicle Inventory</span>
+      </a>
+
+      <a href="customers.html" class="nav-link active flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-users w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Customers</span>
+      </a>
+
+      <a href="sales.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-file-invoice-dollar w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Sales</span>
+      </a>
+
+      <a href="payments.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-wallet w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Installments &amp; Payments</span>
+      </a>
+
+      <a href="reports.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-chart-line w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Reports</span>
+      </a>
+
+      <div class="pt-4 mt-4 border-t border-white/10">
+        <a href="users.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="Director">
+          <i class="fas fa-user-shield w-5 text-center"></i>
+          <span class="ml-3 text-sm font-medium">User Management</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="relative z-10 m-4 p-4 bg-white/5 rounded-2xl border border-white/10">
+      <div class="flex items-center mb-3">
+        <div id="user-initial"
+          class="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center font-bold shadow-lg text-lg">
+          U
+        </div>
+        <div class="ml-3 overflow-hidden">
+          <p id="user-fullname" class="text-xs font-bold text-white truncate uppercase tracking-tight">Loading...</p>
+          <p id="user-role" class="text-[10px] text-white/70 font-medium tracking-wider uppercase opacity-90">Loading...</p>
+        </div>
+      </div>
+
+      <button onclick="logout()"
+        class="w-full flex items-center justify-center gap-2 py-2 bg-white/10 text-white text-[10px] font-bold uppercase tracking-widest rounded-lg hover:bg-white hover:text-black transition-all">
+        <i class="fas fa-sign-out-alt"></i> Logout System
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top bar -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-30">
+      <div class="px-4 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="btn-open-sidebar"
+            class="lg:hidden w-10 h-10 rounded-xl border border-gray-200 bg-white hover:bg-gray-50">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div>
+            <h1 class="text-lg font-extrabold text-gray-900 tracking-tight">Customers</h1>
+            <p class="text-[10px] text-gray-500 uppercase tracking-widest font-semibold">Search • View • Contracts</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a href="addcustomer.html"
+             class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black text-white text-[10px] font-extrabold uppercase tracking-widest hover:bg-gray-900">
+            <i class="fas fa-user-plus"></i> New Customer
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-4 lg:px-8 py-6 overflow-auto">
+      <div id="page-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-4 mb-5"></div>
+
+      <!-- Controls -->
+      <section class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-5">
+        <div class="flex flex-col lg:flex-row lg:items-end gap-4">
+          <div class="flex-1">
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Search</label>
+            <div class="flex gap-2">
+              <div class="flex-1 relative">
+                <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input id="txtSearch"
+                  class="w-full h-11 pl-10 pr-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none"
+                  placeholder="Search by Customer ID/code, name, phone, email..." />
+              </div>
+              <button id="btnClearSearch"
+                class="h-11 px-4 rounded-xl border border-gray-200 bg-white text-[10px] font-extrabold uppercase tracking-widest text-gray-700 hover:bg-gray-50">
+                Clear
+              </button>
+            </div>
+            <p class="text-[10px] text-gray-400 mt-2">Tip: Search works across customer_code, full_name, phone, and email.</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Total</p>
+              <p id="lblTotal" class="text-lg font-extrabold text-gray-900">0</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Table -->
+      <section class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-5 mt-6">
+        <div class="flex items-start justify-between gap-3 flex-col lg:flex-row">
+          <div>
+            <h2 class="font-extrabold text-gray-900">Customer Directory</h2>
+            <p class="text-[11px] text-gray-500 uppercase tracking-widest font-semibold mt-1">Paginated & searchable</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btnPrev"
+              class="px-4 h-10 rounded-xl border border-gray-200 bg-white text-[10px] font-extrabold uppercase tracking-widest text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+              <i class="fas fa-chevron-left mr-2"></i> Prev
+            </button>
+            <div class="px-4 h-10 rounded-xl bg-gray-50 border border-gray-200 flex items-center">
+              <span id="lblPage" class="text-[10px] font-extrabold uppercase tracking-widest text-gray-700">Page 1</span>
+            </div>
+            <button id="btnNext"
+              class="px-4 h-10 rounded-xl border border-gray-200 bg-white text-[10px] font-extrabold uppercase tracking-widest text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+              Next <i class="fas fa-chevron-right ml-2"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-container overflow-x-auto mt-4">
+          <table class="min-w-full text-sm">
+            <thead>
+              <tr class="text-[10px] uppercase tracking-widest text-gray-500">
+                <th class="text-left py-3 px-3">Customer</th>
+                <th class="text-left py-3 px-3">Contact</th>
+                <th class="text-left py-3 px-3">Next of Kin</th>
+                <th class="text-left py-3 px-3">Created</th>
+                <th class="text-right py-3 px-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbCustomers" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="hidden text-center py-14">
+          <div class="w-20 h-20 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-users text-3xl text-gray-300"></i>
+          </div>
+          <p class="font-extrabold text-gray-800">No customers found</p>
+          <p class="text-xs text-gray-400 mt-2">Try changing your search or add a new customer.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Contracts Modal (Pro) -->
+<div id="ContractsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-3 sm:p-4">
+  <div class="w-full max-w-5xl bg-white rounded-[2rem] border border-gray-100 shadow-2xl overflow-hidden">
+    <!-- Header -->
+    <div class="p-5 border-b border-gray-100 flex items-start justify-between gap-4">
+      <div class="min-w-0">
+        <p class="text-[10px] font-extrabold uppercase tracking-widest text-gray-500">Customer contracts</p>
+        <h3 id="CM_Title" class="text-lg sm:text-xl font-extrabold text-gray-900 truncate">Contracts</h3>
+        <p id="CM_Subtitle" class="text-[11px] text-gray-500 mt-1 truncate">—</p>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2">
+          <span id="CM_CountBadge"
+            class="inline-flex items-center px-3 py-1 rounded-full bg-gray-50 border border-gray-200 text-[10px] font-extrabold uppercase tracking-widest text-gray-700">
+            0 total
+          </span>
+          <span id="CM_ActiveBadge"
+            class="inline-flex items-center px-3 py-1 rounded-full bg-green-50 border border-green-200 text-[10px] font-extrabold uppercase tracking-widest text-green-800">
+            0 active
+          </span>
+          <span id="CM_CompletedBadge"
+            class="inline-flex items-center px-3 py-1 rounded-full bg-gray-100 border border-gray-200 text-[10px] font-extrabold uppercase tracking-widest text-gray-800">
+            0 completed
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnCloseContracts"
+          class="w-10 h-10 rounded-xl border border-gray-200 bg-white hover:bg-gray-50">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="px-5 pt-4">
+      <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+        <div class="flex-1">
+          <div class="relative">
+            <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <input id="CM_Search"
+              class="w-full h-11 pl-10 pr-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none"
+              placeholder="Search contracts by code, vehicle id, stand id, status..." />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="inline-flex rounded-xl border border-gray-200 bg-white overflow-hidden">
+            <button id="CM_FilterAll"
+              class="px-4 h-11 text-[10px] font-extrabold uppercase tracking-widest text-gray-900 bg-gray-50">
+              All
+            </button>
+            <button id="CM_FilterActive"
+              class="px-4 h-11 text-[10px] font-extrabold uppercase tracking-widest text-gray-700 hover:bg-gray-50">
+              Active
+            </button>
+            <button id="CM_FilterCompleted"
+              class="px-4 h-11 text-[10px] font-extrabold uppercase tracking-widest text-gray-700 hover:bg-gray-50">
+              Completed
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="CM_Error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3 mt-4"></div>
+    </div>
+
+    <!-- Body (scrollable) -->
+    <div class="p-5 pt-4 max-h-[75vh] overflow-y-auto">
+      <div id="CM_Loading" class="text-xs text-gray-500 hidden">Loading...</div>
+
+      <!-- Responsive card grid -->
+      <div id="CM_Grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+      <div id="CM_Empty" class="hidden text-center py-14">
+        <div class="w-20 h-20 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto mb-4">
+          <i class="fas fa-file-signature text-3xl text-gray-300"></i>
+        </div>
+        <p class="font-extrabold text-gray-800">No contracts found</p>
+        <p class="text-xs text-gray-400 mt-2">Try another filter or search term.</p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="p-5 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <p class="text-[11px] text-gray-500">
+        Tip: Use “Active” to quickly see ongoing installment contracts.
+      </p>
+      <button id="CM_CloseFooter"
+        class="px-5 py-2.5 rounded-xl bg-black text-white text-[10px] font-extrabold uppercase tracking-widest hover:bg-gray-900">
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+
+
+  <script type="module" src="js/customers.js"></script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | BakoriTech Automobiles</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #f8fafc; } /* light slate */
+    .brand-gradient { background: linear-gradient(135deg, #0b0f17, #000000); } /* black */
+    .sidebar { transition: transform 0.3s ease; }
+
+    .nav-link {
+      color: rgba(255,255,255,0.70);
+      transition: all 0.2s ease;
+      border-left: 4px solid transparent;
+    }
+    .nav-link:hover,
+    .nav-link.active {
+      background-color: rgba(255,255,255,0.08);
+      color: #ffffff;
+      border-left-color: #ffffff;
+    }
+
+    .table-container { scrollbar-width: thin; }
+    .logo-sm { width: 64px; height: auto; filter: grayscale(1) contrast(1.1); }
+  </style>
+</head>
+
+<body class="flex h-screen overflow-hidden">
+  <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar"
+    class="sidebar w-72 flex-shrink-0 flex flex-col z-50 fixed inset-y-0 left-0 lg:relative lg:translate-x-0 -translate-x-full shadow-2xl lg:shadow-none brand-gradient text-white overflow-hidden">
+
+    <!-- subtle grid pattern (like your login) -->
+    <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+      <svg width="100%" height="100%">
+        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="1" />
+        </pattern>
+        <rect width="100%" height="100%" fill="url(#grid)" />
+      </svg>
+    </div>
+
+    <div class="relative z-10 p-6 border-b border-white/10">
+      <div class="flex items-center justify-center gap-3">
+        <img src="../logo.png" alt="BakoriTech" class="logo-sm" />
+        <div class="text-left">
+          <h2 class="text-white text-lg font-extrabold tracking-widest uppercase">BakoriTech</h2>
+          <p class="text-[10px] text-white/70 uppercase tracking-widest -mt-0.5">
+            Automobiles Dealership
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-4 flex justify-center gap-2">
+        <span class="px-3 py-1 bg-white/10 rounded-full text-[10px] border border-white/10 uppercase tracking-widest">
+          Dealership Portal
+        </span>
+        <span class="px-3 py-1 bg-white/10 rounded-full text-[10px] border border-white/10 uppercase tracking-widest">
+          Staff Access
+        </span>
+      </div>
+    </div>
+
+    <nav class="relative z-10 flex-1 mt-4 space-y-1 px-3 overflow-y-auto pb-3">
+      <a href="dashboard.html" class="nav-link active flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-th-large w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Dashboard</span>
+      </a>
+
+      <a href="vehicles.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-car w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Vehicle Inventory</span>
+      </a>
+
+      <a href="customers.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-users w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Customers</span>
+      </a>
+
+      <a href="sales.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-file-invoice-dollar w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Sales</span>
+      </a>
+
+      <a href="payments.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-wallet w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Installments &amp; Payments</span>
+      </a>
+
+      <a href="reports.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-chart-line w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Reports</span>
+      </a>
+
+     <a href="discounts.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-tags w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Discounts</span>
+      </a>
+
+      <div class="pt-4 mt-4 border-t border-white/10">
+        <a href="users.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="Director">
+          <i class="fas fa-user-shield w-5 text-center"></i>
+          <span class="ml-3 text-sm font-medium">User Management</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="relative z-10 m-4 p-4 bg-white/5 rounded-2xl border border-white/10">
+      <div class="flex items-center mb-3">
+        <div id="user-initial"
+          class="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center font-bold shadow-lg text-lg">
+          U
+        </div>
+        <div class="ml-3 overflow-hidden">
+          <p id="user-fullname" class="text-xs font-bold text-white truncate uppercase tracking-tight">Loading...</p>
+          <p id="user-role" class="text-[10px] text-white/70 font-medium tracking-wider uppercase opacity-90">Loading...</p>
+        </div>
+      </div>
+
+      <button onclick="logout()"
+        class="w-full flex items-center justify-center gap-2 py-2 bg-white/10 text-white text-[10px] font-bold uppercase tracking-widest rounded-lg hover:bg-white hover:text-black transition-all">
+        <i class="fas fa-sign-out-alt"></i> Logout System
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#f8fafc]">
+    <header
+      class="bg-white/80 backdrop-blur-md h-20 flex-shrink-0 flex items-center justify-between px-4 lg:px-8 border-b border-gray-100 sticky top-0 z-30">
+      <div class="flex items-center">
+        <button id="mobile-toggle" class="lg:hidden p-2 text-gray-500 hover:text-black mr-2">
+          <i class="fas fa-bars-staggered text-xl"></i>
+        </button>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden sm:flex w-11 h-11 rounded-2xl bg-black items-center justify-center shadow-sm">
+            <i class="fas fa-gauge-high text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-lg lg:text-xl font-bold text-gray-900 tracking-tight">Dashboard Overview</h1>
+            <p class="text-[10px] lg:text-xs text-gray-500 font-medium uppercase tracking-widest">
+              Dealership performance
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="vehicles.html"
+          class="hidden sm:inline-flex items-center px-4 py-2 rounded-xl bg-black hover:bg-gray-900 text-white text-[10px] font-bold uppercase tracking-widest transition-all">
+          <i class="fas fa-plus mr-2"></i> Add Vehicle
+        </a>
+      </div>
+    </header>
+
+    <div class="flex-1 overflow-y-auto p-4 lg:p-8 space-y-6">
+      <!-- Stat cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6">
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center">
+          <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900 text-xl shrink-0">
+            <i class="fas fa-sack-dollar"></i>
+          </div>
+          <div class="ml-4 min-w-0">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Total Revenue</p>
+            <p class="text-xl font-bold text-gray-900" id="total-revenue">₦0</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center">
+          <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900 text-xl shrink-0">
+            <i class="fas fa-car-side"></i>
+          </div>
+          <div class="ml-4 min-w-0">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Available Vehicles</p>
+            <p class="text-xl font-bold text-gray-900" id="available-vehicles">00</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center">
+          <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900 text-xl shrink-0">
+            <i class="fas fa-user-group"></i>
+          </div>
+          <div class="ml-4 min-w-0">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Total Customers</p>
+            <p class="text-xl font-bold text-gray-900" id="total-customers">00</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center">
+          <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900 text-xl shrink-0">
+            <i class="fas fa-hand-holding-dollar"></i>
+          </div>
+          <div class="ml-4 min-w-0">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Outstanding</p>
+            <p class="text-xl font-bold text-gray-900" id="outstanding-balance">₦0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Payments & Recent Sales -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <!-- Recent Payments -->
+        <div class="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
+          <div class="p-6 border-b border-gray-50 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-gray-900">Recent Payments</h3>
+              <p class="text-xs text-gray-500 font-medium uppercase tracking-widest mt-1">Latest installment activity</p>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900">
+              <i class="fas fa-wallet"></i>
+            </div>
+          </div>
+
+          <div class="table-container max-h-80 overflow-y-auto">
+            <table class="min-w-full text-left text-xs">
+              <thead class="bg-gray-50 text-[10px] uppercase tracking-widest text-gray-500">
+                <tr>
+                  <th class="px-4 py-3 font-medium">Date</th>
+                  <th class="px-4 py-3 font-medium">Customer</th>
+                  <th class="px-4 py-3 font-medium">Amount</th>
+                  <th class="px-4 py-3 font-medium">Method</th>
+                </tr>
+              </thead>
+              <tbody id="recent-payments-body" class="divide-y divide-gray-100">
+                <tr>
+                  <td colspan="4" class="px-4 py-6 text-center text-gray-400 text-xs">
+                    No payments yet. Once you start recording payments, they will show up here.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent Sales -->
+        <div class="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
+          <div class="p-6 border-b border-gray-50 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-gray-900">Recent Sales</h3>
+              <p class="text-xs text-gray-500 font-medium uppercase tracking-widest mt-1">Latest vehicle sales</p>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900">
+              <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+          </div>
+
+          <div class="table-container max-h-80 overflow-y-auto">
+            <table class="min-w-full text-left text-xs">
+              <thead class="bg-gray-50 text-[10px] uppercase tracking-widest text-gray-500">
+                <tr>
+                  <th class="px-4 py-3 font-medium">Date</th>
+                  <th class="px-4 py-3 font-medium">Customer</th>
+                  <th class="px-4 py-3 font-medium">Vehicle</th>
+                  <th class="px-4 py-3 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody id="recent-sales-body" class="divide-y divide-gray-100">
+                <tr>
+                  <td colspan="4" class="px-4 py-6 text-center text-gray-400 text-xs">
+                    No sales yet. New vehicle sales will appear here.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center pt-6">
+        <p class="text-xs text-gray-400">© 2026 BakoriTech Automobiles. All rights reserved.</p>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>

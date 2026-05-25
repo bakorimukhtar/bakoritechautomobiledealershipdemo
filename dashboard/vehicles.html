@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle Inventory | BakoriTech Automobiles</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #f8fafc; }
+    .brand-gradient { background: linear-gradient(135deg, #0b0f17, #000000); }
+    .sidebar { transition: transform 0.3s ease; }
+
+    .nav-link { color: rgba(255,255,255,0.70); transition: all 0.2s ease; border-left: 4px solid transparent; }
+    .nav-link:hover, .nav-link.active { background-color: rgba(255,255,255,0.08); color: #fff; border-left-color: #fff; }
+
+    .logo-sm { width: 64px; height: auto; filter: grayscale(1) contrast(1.1); }
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #111827; border-radius: 999px; }
+
+    .modal-active { display: flex !important; }
+  </style>
+</head>
+
+<body class="flex h-screen overflow-hidden">
+  <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar"
+    class="sidebar w-72 flex-shrink-0 flex flex-col z-50 fixed inset-y-0 left-0 lg:relative lg:translate-x-0 -translate-x-full shadow-2xl lg:shadow-none brand-gradient text-white overflow-hidden">
+
+    <!-- subtle grid pattern -->
+    <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+      <svg width="100%" height="100%">
+        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="1" />
+        </pattern>
+        <rect width="100%" height="100%" fill="url(#grid)" />
+      </svg>
+    </div>
+
+    <div class="relative z-10 p-6 border-b border-white/10">
+      <div class="flex items-center justify-center gap-3">
+        <img src="../logo.png" alt="BakoriTech" class="logo-sm" />
+        <div class="text-left">
+          <h2 class="text-white text-lg font-extrabold tracking-widest uppercase">BakoriTech</h2>
+          <p class="text-[10px] text-white/70 uppercase tracking-widest -mt-0.5">Automobiles Dealership</p>
+        </div>
+      </div>
+
+      <div class="mt-4 flex justify-center gap-2">
+        <span class="px-3 py-1 bg-white/10 rounded-full text-[10px] border border-white/10 uppercase tracking-widest">
+          Dealership Portal
+        </span>
+        <span class="px-3 py-1 bg-white/10 rounded-full text-[10px] border border-white/10 uppercase tracking-widest">
+          Staff Access
+        </span>
+      </div>
+    </div>
+
+    <nav class="relative z-10 flex-1 mt-4 space-y-1 px-3 overflow-y-auto pb-3">
+      <a href="dashboard.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-th-large w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Dashboard</span>
+      </a>
+
+      <a href="vehicles.html" class="nav-link active flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-car w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Vehicle Inventory</span>
+      </a>
+
+      <a href="customers.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-users w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Customers</span>
+      </a>
+
+      <a href="sales.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-file-invoice-dollar w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Sales</span>
+      </a>
+
+      <a href="payments.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-wallet w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Installments &amp; Payments</span>
+      </a>
+
+      <a href="reports.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-chart-line w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Reports</span>
+      </a>
+
+      <div class="pt-4 mt-4 border-t border-white/10">
+        <a href="users.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="Director">
+          <i class="fas fa-user-shield w-5 text-center"></i>
+          <span class="ml-3 text-sm font-medium">User Management</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="relative z-10 m-4 p-4 bg-white/5 rounded-2xl border border-white/10">
+      <div class="flex items-center mb-3">
+        <div id="user-initial" class="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center font-bold shadow-lg text-lg">
+          U
+        </div>
+        <div class="ml-3 overflow-hidden">
+          <p id="user-fullname" class="text-xs font-bold text-white truncate uppercase tracking-tight">Loading...</p>
+          <p id="user-role" class="text-[10px] text-white/70 font-medium tracking-wider uppercase opacity-90">Loading...</p>
+        </div>
+      </div>
+
+      <button onclick="logout()"
+        class="w-full flex items-center justify-center gap-2 py-2 bg-white/10 text-white text-[10px] font-bold uppercase tracking-widest rounded-lg hover:bg-white hover:text-black transition-all">
+        <i class="fas fa-sign-out-alt"></i> Logout System
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#f8fafc]">
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-md h-20 flex-shrink-0 flex items-center justify-between px-4 lg:px-8 border-b border-gray-100 sticky top-0 z-30">
+      <div class="flex items-center">
+        <button id="mobile-toggle" class="lg:hidden p-2 text-gray-500 hover:text-black mr-2">
+          <i class="fas fa-bars-staggered text-xl"></i>
+        </button>
+
+        <div class="flex items-center gap-3">
+          <div class="hidden sm:flex w-11 h-11 rounded-2xl bg-black items-center justify-center shadow-sm">
+            <i class="fas fa-warehouse text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-lg lg:text-xl font-bold text-gray-900 tracking-tight">Vehicle Inventory</h1>
+            <p class="text-[10px] lg:text-xs text-gray-500 font-medium uppercase tracking-widest">
+              Manage stands and stock locations
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="BtnAddStand"
+          class="hidden sm:inline-flex items-center px-4 py-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-900 text-[10px] font-bold uppercase tracking-widest transition-all">
+          <i class="fas fa-warehouse mr-2"></i> Add Stand
+        </button>
+
+        <!-- Redirect to add_vehicle page (no modal) -->
+        <a href="add_vehicle.html"
+          class="inline-flex items-center px-4 py-2 rounded-xl bg-black hover:bg-gray-900 text-white text-[10px] font-bold uppercase tracking-widest transition-all">
+          <i class="fas fa-plus mr-2"></i> Add Vehicle
+        </a>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="flex-1 overflow-y-auto p-4 lg:p-8 space-y-6 custom-scrollbar">
+      <!-- Top summary -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-6">
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center">
+          <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900 text-xl shrink-0">
+            <i class="fas fa-warehouse"></i>
+          </div>
+          <div class="ml-4 min-w-0">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Total Stands</p>
+            <p class="text-xl font-bold text-gray-900" id="total-stands">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center">
+          <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900 text-xl shrink-0">
+            <i class="fas fa-car-side"></i>
+          </div>
+          <div class="ml-4 min-w-0">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Total Vehicles</p>
+            <p class="text-xl font-bold text-gray-900" id="total-vehicles">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center">
+          <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900 text-xl shrink-0">
+            <i class="fas fa-circle-check"></i>
+          </div>
+          <div class="ml-4 min-w-0">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Available</p>
+            <p class="text-xl font-bold text-gray-900" id="count-available">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center">
+          <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900 text-xl shrink-0">
+            <i class="fas fa-tags"></i>
+          </div>
+          <div class="ml-4 min-w-0">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Reserved / Sold</p>
+            <p class="text-xl font-bold text-gray-900" id="count-reserved-sold">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stands overview (single main panel now) -->
+      <div class="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-gray-50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-gray-900">Car Stands</h3>
+            <p class="text-xs text-gray-500 font-medium uppercase tracking-widest mt-1">
+              Click a stand to view all vehicles and details
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 text-xs"></i>
+              <input id="TxtSearchStands" type="text"
+                class="w-72 max-w-full pl-10 pr-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 text-xs outline-none focus:ring-2 focus:ring-black"
+                placeholder="Search stand, location, manager...">
+            </div>
+
+            <button id="BtnAddStandSmall"
+              class="sm:hidden inline-flex items-center px-4 py-3 rounded-2xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-900 text-[10px] font-bold uppercase tracking-widest transition-all">
+              <i class="fas fa-warehouse mr-2"></i> Add Stand
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <!-- Empty placeholder -->
+          <div id="StandsEmpty" class="py-14 text-center hidden">
+            <div class="w-20 h-20 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto mb-4">
+              <i class="fas fa-warehouse text-3xl text-gray-300"></i>
+            </div>
+            <p class="font-bold text-gray-700">No stands found.</p>
+            <p class="text-xs text-gray-400 mt-2 max-w-md mx-auto">
+              Try clearing the search or click “Add Stand” to register a location.
+            </p>
+          </div>
+
+          <!-- Stands grid -->
+          <div id="StandsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            <!-- JS will render cards here -->
+            <a href="#"
+              class="border border-gray-100 rounded-3xl p-5 bg-white hover:bg-gray-50 transition shadow-sm block">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-gray-500 uppercase tracking-widest">Stand</p>
+                  <p class="text-lg font-extrabold text-gray-900 tracking-tight truncate">Loading...</p>
+                  <p class="text-xs text-gray-600 mt-1 truncate">...</p>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900 shrink-0">
+                  <i class="fas fa-warehouse"></i>
+                </div>
+              </div>
+
+              <div class="mt-4 flex items-center justify-between">
+                <span class="inline-flex items-center px-3 py-1 rounded-full bg-black text-white text-[10px] font-bold uppercase tracking-widest">
+                  View stand
+                </span>
+                <span class="text-[10px] text-gray-400 font-semibold uppercase tracking-widest">
+                  Open
+                </span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center pt-2">
+        <p class="text-xs text-gray-400">© 2026 BakoriTech Automobiles. All rights reserved.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ADD STAND MODAL (kept) -->
+  <div id="StandModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+    <div id="StandModalBox" class="bg-white w-full max-w-2xl rounded-[2rem] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="p-6 sm:p-8 border-b border-gray-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg sm:text-xl font-bold text-gray-900">Register Car Stand</h3>
+          <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mt-1">Location &amp; management details</p>
+        </div>
+        <button id="BtnCloseStandModal" class="w-10 h-10 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center text-gray-500 hover:text-red-600">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <form id="StandForm" class="p-6 sm:p-8 space-y-5 overflow-y-auto flex-1 custom-scrollbar">
+        <input type="hidden" id="StandId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-600 mb-1">Stand Name *</label>
+            <input id="StandName" type="text" required
+              class="w-full h-11 px-4 rounded-2xl border border-gray-200 bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-black text-sm"
+              placeholder="e.g. Abakaliki Main Yard">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-600 mb-1">Stand Code (optional)</label>
+            <input id="StandCode" type="text"
+              class="w-full h-11 px-4 rounded-2xl border border-gray-200 bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-black text-sm"
+              placeholder="e.g. ST-001">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-600 mb-1">Location *</label>
+          <input id="StandLocation" type="text" required
+            class="w-full h-11 px-4 rounded-2xl border border-gray-200 bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-black text-sm"
+            placeholder="Address / City / GPS description">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-600 mb-1">Manager Name *</label>
+            <input id="StandManager" type="text" required
+              class="w-full h-11 px-4 rounded-2xl border border-gray-200 bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-black text-sm"
+              placeholder="Stand manager">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-600 mb-1">Contact Number *</label>
+            <input id="StandPhone" type="tel" required
+              class="w-full h-11 px-4 rounded-2xl border border-gray-200 bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-black text-sm"
+              placeholder="e.g. 0803xxxxxxx">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-gray-600 mb-1">Email (optional)</label>
+            <input id="StandEmail" type="email"
+              class="w-full h-11 px-4 rounded-2xl border border-gray-200 bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-black text-sm"
+              placeholder="manager@bakoritech.com">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-600 mb-1">Capacity (optional)</label>
+            <input id="StandCapacity" type="number" min="0"
+              class="w-full h-11 px-4 rounded-2xl border border-gray-200 bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-black text-sm"
+              placeholder="0">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-600 mb-1">Notes (optional)</label>
+          <textarea id="StandNotes" rows="3"
+            class="w-full px-4 py-3 rounded-2xl border border-gray-200 bg-gray-50 focus:bg-white outline-none focus:ring-2 focus:ring-black text-sm resize-none"
+            placeholder="Security notes, operating hours, special instructions..."></textarea>
+        </div>
+
+        <p id="StandError" class="text-[11px] font-bold text-red-600 hidden"></p>
+
+        <div class="flex justify-between items-center pt-2">
+          <button type="button" id="BtnClearStand"
+            class="px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-[10px] font-semibold uppercase tracking-widest text-gray-700 hover:bg-gray-100">
+            <i class="fas fa-broom mr-1"></i> Clear
+          </button>
+
+          <button type="submit"
+            class="px-6 py-3 rounded-2xl bg-black hover:bg-gray-900 text-white text-[10px] font-bold uppercase tracking-widest transition-all">
+            Save Stand
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="js/vehicles.js"></script>
+</body>
+</html>

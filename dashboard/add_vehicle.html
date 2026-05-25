@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Vehicle | BakoriTech Automobiles</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #f8fafc; }
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #111827; border-radius: 999px; }
+  </style>
+</head>
+
+<body class="min-h-screen bg-[#f8fafc]">
+  <header class="bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="vehicles.html"
+           class="inline-flex items-center px-4 py-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-900 text-[10px] font-bold uppercase tracking-widest transition-all">
+          <i class="fas fa-arrow-left mr-2"></i> Back
+        </a>
+
+        <div class="hidden sm:flex w-11 h-11 rounded-2xl bg-black items-center justify-center shadow-sm">
+          <i class="fas fa-car text-white"></i>
+        </div>
+
+        <div class="min-w-0">
+          <h1 id="PageTitle" class="text-lg lg:text-xl font-extrabold text-gray-900 tracking-tight truncate">Add Vehicle</h1>
+          <p id="PageSubtitle" class="text-[10px] lg:text-xs text-gray-500 font-medium uppercase tracking-widest truncate">
+            Add a new vehicle to inventory
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden md:flex items-center gap-3 px-3 py-2 rounded-2xl bg-gray-50 border border-gray-200">
+          <div id="user-initial"
+               class="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center font-extrabold text-sm">U</div>
+          <div class="leading-tight">
+            <p id="user-fullname" class="text-[11px] font-extrabold text-gray-900 uppercase truncate max-w-[180px]">Loading...</p>
+            <p id="user-role" class="text-[10px] font-semibold text-gray-500 uppercase tracking-widest">Loading...</p>
+          </div>
+        </div>
+
+        <button onclick="logout()"
+          class="inline-flex items-center px-4 py-2 rounded-xl bg-black hover:bg-gray-900 text-white text-[10px] font-bold uppercase tracking-widest transition-all">
+          <i class="fas fa-right-from-bracket mr-2"></i> Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 lg:px-8 py-6 custom-scrollbar">
+    <div class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6">
+      <p id="VehicleError" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-4 mb-5"></p>
+
+      <form id="AddVehicleForm" class="space-y-6">
+        <!-- Basic -->
+        <section class="grid lg:grid-cols-2 gap-6">
+          <div class="bg-gray-50 border border-gray-200 rounded-3xl p-6">
+            <h3 class="font-extrabold text-gray-900">Basic Information</h3>
+            <p class="text-xs text-gray-500 uppercase tracking-widest font-medium mt-1">Required fields</p>
+
+            <div class="mt-5 grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Stand</label>
+                <select id="VehicleStandId" class="mt-2 w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none">
+                  <option value="">Select stand</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Status</label>
+                <select id="VehicleStatus" class="mt-2 w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none">
+                  <option>Available</option>
+                  <option>Reserved</option>
+                  <option>Sold</option>
+                </select>
+                <p class="text-[11px] text-gray-500 mt-2">Note: Editing is allowed only for Available vehicles (enforced from Stand page).</p>
+              </div>
+
+              <!-- NEW: Vehicle Condition -->
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Vehicle Condition</label>
+                <select id="VehicleCondition"
+                        class="mt-2 w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none">
+                  <option value="">Select condition</option>
+                  <option value="BRAND_NEW">Brand New</option>
+                  <option value="NIGERIAN_USED">Nigerian Used</option>
+                  <option value="FOREIGN_USED">Foreign Used (Tokunbo)</option>
+                </select>
+                <p class="text-[11px] text-gray-500 mt-2">
+                  Tip: “Tokunbo” typically means foreign-used/imported vehicles in Nigeria.
+                </p>
+              </div>
+              <!-- END NEW -->
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Stock Number</label>
+                <input id="VehicleStockNumber" class="mt-2 w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none"
+                       placeholder="e.g. STK-0001" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Year</label>
+                <input id="VehicleYear" type="number" min="1900" max="2100"
+                       class="mt-2 w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none"
+                       placeholder="e.g. 2020" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">VIN</label>
+                <div class="mt-2 flex flex-col sm:flex-row gap-2">
+                  <input id="VehicleVIN"
+                         class="flex-1 h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none"
+                         placeholder="Enter VIN (optional)" />
+                  <button id="BtnDecodeVIN" type="button"
+                    class="h-11 px-4 rounded-xl bg-black text-white text-[10px] font-extrabold uppercase tracking-widest hover:bg-gray-900">
+                    <i class="fas fa-barcode mr-2"></i> Decode VIN
+                  </button>
+                </div>
+                <p class="text-[11px] text-gray-500 mt-2">VIN decoding will auto-fill Brand/Model/Year when possible.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Classification -->
+          <div class="bg-gray-50 border border-gray-200 rounded-3xl p-6">
+            <h3 class="font-extrabold text-gray-900">Classification</h3>
+            <p class="text-xs text-gray-500 uppercase tracking-widest font-medium mt-1">Category, brand and model</p>
+
+            <div class="mt-5 grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Category</label>
+                <select id="CategoryId" class="mt-2 w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none">
+                  <option value="">Select</option>
+                </select>
+                <div id="CategoryOtherWrap" class="hidden mt-2">
+                  <input id="CategoryOther" class="w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none"
+                         placeholder="Enter new category name" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Brand</label>
+                <select id="BrandId" class="mt-2 w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none">
+                  <option value="">Select</option>
+                </select>
+                <div id="BrandOtherWrap" class="hidden mt-2">
+                  <input id="BrandOther" class="w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none"
+                         placeholder="Enter new brand name" />
+                </div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Model</label>
+                <select id="ModelId" class="mt-2 w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none">
+                  <option value="">Select brand first</option>
+                </select>
+                <div id="ModelOtherWrap" class="hidden mt-2">
+                  <input id="ModelOther" class="w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none"
+                         placeholder="Enter new model name" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Specs + Pricing -->
+        <section class="grid lg:grid-cols-2 gap-6">
+          <div class="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm">
+            <h3 class="font-extrabold text-gray-900">Specs</h3>
+            <p class="text-xs text-gray-500 uppercase tracking-widest font-medium mt-1">Technical details</p>
+
+            <div class="mt-5 grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Color</label>
+                <input id="VehicleColor" class="mt-2 w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none"
+                       placeholder="e.g. Black" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Mileage (KM)</label>
+                <input id="VehicleMileage" type="number" min="0"
+                       class="mt-2 w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none"
+                       placeholder="e.g. 120000" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Transmission</label>
+                <select id="VehicleTransmission" class="mt-2 w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none">
+                  <option value="">Select</option>
+                  <option>Automatic</option>
+                  <option>Manual</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Fuel Type</label>
+                <select id="VehicleFuel" class="mt-2 w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none">
+                  <option value="">Select</option>
+                  <option>Petrol</option>
+                  <option>Diesel</option>
+                  <option>Electric</option>
+                  <option>Hybrid</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Drive Type</label>
+                <select id="VehicleDrive" class="mt-2 w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none">
+                  <option value="">Select (optional)</option>
+                  <option>FWD</option>
+                  <option>RWD</option>
+                  <option>AWD</option>
+                  <option>4WD</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Notes</label>
+                <textarea id="VehicleNotes" rows="4"
+                  class="mt-2 w-full px-3 py-2 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none"
+                  placeholder="Optional notes..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm">
+            <h3 class="font-extrabold text-gray-900">Pricing</h3>
+            <p class="text-xs text-gray-500 uppercase tracking-widest font-medium mt-1">Amount in NGN</p>
+
+            <div class="mt-5">
+              <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Price</label>
+              <input id="VehiclePrice" inputmode="numeric"
+                     class="mt-2 w-full h-11 px-3 text-sm rounded-xl border border-gray-200 bg-white focus:ring-2 focus:ring-black outline-none"
+                     placeholder="e.g. 12,500,000" />
+              <p id="PriceWords" class="text-[11px] text-gray-500 mt-2">—</p>
+            </div>
+
+            <div class="mt-6">
+              <h4 class="text-xs font-bold text-gray-700 uppercase tracking-widest">Existing images (edit mode)</h4>
+              <div id="ExistingImagesWrap" class="mt-3">
+                <p class="text-xs text-gray-500">No images to preview yet.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Images -->
+        <section class="bg-gray-50 border border-gray-200 rounded-3xl p-6">
+          <h3 class="font-extrabold text-gray-900">Images</h3>
+          <p class="text-xs text-gray-500 uppercase tracking-widest font-medium mt-1">
+            Uploading new files will replace existing images for that slot
+          </p>
+
+          <div class="mt-5 grid lg:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Front Image</label>
+              <input id="ImgFront" type="file" accept="image/*"
+                     class="mt-2 block w-full text-xs" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Back Image</label>
+              <input id="ImgBack" type="file" accept="image/*"
+                     class="mt-2 block w-full text-xs" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 uppercase tracking-widest">Extra Images</label>
+              <input id="ImgExtra" type="file" accept="image/*" multiple
+                     class="mt-2 block w-full text-xs" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Actions -->
+        <section class="flex flex-col sm:flex-row gap-3 justify-end">
+          <a href="vehicles.html"
+             class="px-5 py-3 rounded-xl border border-gray-200 bg-white text-[10px] font-extrabold uppercase tracking-widest text-gray-700 hover:bg-gray-50">
+            Cancel
+          </a>
+
+          <button id="BtnSave" type="submit"
+            class="px-5 py-3 rounded-xl bg-black text-white text-[10px] font-extrabold uppercase tracking-widest hover:bg-gray-900">
+            <i class="fas fa-floppy-disk mr-2"></i> Save Vehicle
+          </button>
+        </section>
+      </form>
+    </div>
+  </main>
+
+  <script type="module" src="js/add_vehicle.js"></script>
+</body>
+</html>

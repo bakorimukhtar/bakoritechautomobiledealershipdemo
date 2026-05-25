@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stand | BakoriTech Automobiles</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #f8fafc; }
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #111827; border-radius: 999px; }
+  </style>
+</head>
+
+<body class="min-h-screen bg-[#f8fafc]">
+  <!-- Top bar (no sidebar) -->
+  <header class="bg-white/80 backdrop-blur-md h-20 flex items-center justify-between px-4 lg:px-10 border-b border-gray-100 sticky top-0 z-30">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="hidden sm:flex w-11 h-11 rounded-2xl bg-black items-center justify-center shadow-sm">
+        <i class="fas fa-warehouse text-white"></i>
+      </div>
+
+      <div class="min-w-0">
+        <h1 class="text-lg lg:text-xl font-bold text-gray-900 tracking-tight truncate" id="StandTitle">Stand</h1>
+        <p class="text-[10px] lg:text-xs text-gray-500 font-medium uppercase tracking-widest truncate" id="StandMeta">
+          Loading stand details...
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <a href="vehicles.html"
+         class="inline-flex items-center px-4 py-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-900 text-[10px] font-bold uppercase tracking-widest transition-all">
+        <i class="fas fa-arrow-left mr-2"></i> Back to Vehicles
+      </a>
+
+      <a id="BtnAddVehicle"
+         href="add_vehicle.html"
+         class="inline-flex items-center px-4 py-2 rounded-xl bg-black hover:bg-gray-900 text-white text-[10px] font-bold uppercase tracking-widest transition-all">
+        <i class="fas fa-plus mr-2"></i> Add Vehicle
+      </a>
+
+      <div class="hidden sm:flex items-center bg-black text-white rounded-2xl px-3 py-2">
+        <div id="user-initial" class="w-9 h-9 rounded-xl bg-white text-black flex items-center justify-center font-bold">
+          U
+        </div>
+        <div class="ml-3 leading-tight min-w-0">
+          <p id="user-fullname" class="text-[11px] font-bold uppercase truncate max-w-[160px]">Loading...</p>
+          <p id="user-role" class="text-[10px] text-white/70 font-medium uppercase tracking-wider truncate">Loading...</p>
+        </div>
+      </div>
+
+      <button onclick="logout()"
+        class="inline-flex items-center px-4 py-2 rounded-xl bg-black hover:bg-gray-900 text-white text-[10px] font-bold uppercase tracking-widest transition-all">
+        <i class="fas fa-sign-out-alt mr-2"></i> Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="px-4 lg:px-10 py-6 lg:py-10 custom-scrollbar">
+    <div class="max-w-7xl mx-auto space-y-6">
+
+      <!-- Summary -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center">
+          <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900 text-xl shrink-0">
+            <i class="fas fa-circle-check"></i>
+          </div>
+          <div class="ml-4 min-w-0">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Available</p>
+            <p class="text-xl font-bold text-gray-900" id="CountAvailable">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center">
+          <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900 text-xl shrink-0">
+            <i class="fas fa-bookmark"></i>
+          </div>
+          <div class="ml-4 min-w-0">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Reserved</p>
+            <p class="text-xl font-bold text-gray-900" id="CountReserved">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex items-center">
+          <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-900 text-xl shrink-0">
+            <i class="fas fa-handshake"></i>
+          </div>
+          <div class="ml-4 min-w-0">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-1">Sold</p>
+            <p class="text-xl font-bold text-gray-900" id="CountSold">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Filters -->
+      <div class="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-gray-50 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-gray-900">Vehicles in this Stand</h3>
+            <p class="text-xs text-gray-500 font-medium uppercase tracking-widest mt-1">
+              Click a vehicle to view full details & contract status
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 text-xs"></i>
+              <input id="TxtSearchVehicles" type="text"
+                class="w-72 max-w-full pl-10 pr-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 text-xs outline-none focus:ring-2 focus:ring-black"
+                placeholder="Search stock, VIN, brand, buyer...">
+            </div>
+
+            <!-- Status filter -->
+            <select id="FilterStatus"
+              class="px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 text-xs outline-none focus:ring-2 focus:ring-black">
+              <option value="">All Status</option>
+              <option value="Available">Available</option>
+              <option value="Reserved">Reserved</option>
+              <option value="Sold">Sold</option>
+            </select>
+
+            <!-- NEW: Condition filter -->
+            <select id="FilterCondition"
+              class="px-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 text-xs outline-none focus:ring-2 focus:ring-black">
+              <option value="">All Conditions</option>
+              <option value="BRAND_NEW">Brand New</option>
+              <option value="NIGERIAN_USED">Nigerian Used</option>
+              <option value="FOREIGN_USED">Foreign Used (Tokunbo)</option>
+            </select>
+
+            <button id="BtnClearFilters"
+              class="px-4 py-3 rounded-2xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-900 text-[10px] font-bold uppercase tracking-widest transition-all">
+              <i class="fas fa-broom mr-2"></i> Clear
+            </button>
+
+            <button id="BtnSort"
+              class="px-4 py-3 rounded-2xl bg-black hover:bg-gray-900 text-white text-[10px] font-bold uppercase tracking-widest transition-all">
+              <i class="fas fa-sort mr-2"></i> Sort
+            </button>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <div id="VehiclesEmpty" class="py-16 text-center">
+            <div class="w-20 h-20 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto mb-4">
+              <i class="fas fa-car text-3xl text-gray-300"></i>
+            </div>
+            <p class="font-bold text-gray-700">Loading vehicles...</p>
+            <p class="text-xs text-gray-400 mt-2 max-w-md mx-auto">
+              Please wait while we fetch vehicles in this stand.
+            </p>
+          </div>
+
+          <div id="VehiclesGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+
+      <div class="text-center pt-2">
+        <p class="text-xs text-gray-400">© 2026 BakoriTech Automobiles. All rights reserved.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- VEHICLE DETAILS MODAL -->
+  <div id="VehicleDetailsModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[120] hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-6xl rounded-[2rem] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <!-- Header -->
+      <div class="p-6 sm:p-8 border-b border-gray-100 flex items-start sm:items-center justify-between gap-4">
+        <div class="min-w-0">
+          <h3 class="text-lg sm:text-xl font-extrabold text-gray-900 truncate" id="VD_Title">Vehicle</h3>
+          <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest mt-1 truncate" id="VD_Subtitle">
+            Stock • Brand • Model • Year
+          </p>
+
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <span id="VD_StatusPill"
+              class="text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-black text-white">
+              Status
+            </span>
+
+            <!-- NEW: Condition pill -->
+            <span id="VD_ConditionPill"
+              class="text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full bg-gray-100 text-gray-800">
+              Condition
+            </span>
+
+            <p id="VD_ContractBadge"
+              class="text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-gray-100 text-gray-800">
+              No contract
+            </p>
+          </div>
+        </div>
+
+        <button id="BtnCloseVehicleDetails"
+          class="w-10 h-10 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-center text-gray-500 hover:text-red-600">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 sm:p-8 overflow-y-auto flex-1 custom-scrollbar space-y-6">
+        <!-- Top grid: images + key info -->
+        <div class="grid lg:grid-cols-2 gap-6">
+          <!-- Images -->
+          <div class="bg-gray-50 border border-gray-200 rounded-3xl p-5">
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Vehicle Images</p>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Tap to open</span>
+            </div>
+
+            <div id="VD_Images" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- JS renders images -->
+            </div>
+          </div>
+
+          <!-- Vehicle details -->
+          <div class="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h4 class="font-extrabold text-gray-900">Vehicle Details</h4>
+                <p class="text-xs text-gray-500 uppercase tracking-widest font-medium mt-1">
+                  Full specifications
+                </p>
+              </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Stock Number</p>
+                <p class="text-sm font-extrabold text-gray-900 mt-2" id="VD_StockNumber">—</p>
+              </div>
+
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">VIN</p>
+                <p class="text-sm font-semibold text-gray-900 mt-2" id="VD_VIN">—</p>
+              </div>
+
+              <!-- NEW: Condition field -->
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Vehicle Condition</p>
+                <p class="text-sm font-extrabold text-gray-900 mt-2" id="VD_Condition">—</p>
+              </div>
+
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Category</p>
+                <p class="text-sm font-semibold text-gray-900 mt-2" id="VD_Category">—</p>
+              </div>
+
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Color</p>
+                <p class="text-sm font-semibold text-gray-900 mt-2" id="VD_Color">—</p>
+              </div>
+
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Mileage (KM)</p>
+                <p class="text-sm font-extrabold text-gray-900 mt-2" id="VD_Mileage">—</p>
+              </div>
+
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Drive Type</p>
+                <p class="text-sm font-semibold text-gray-900 mt-2" id="VD_DriveType">—</p>
+              </div>
+
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Transmission</p>
+                <p class="text-sm font-semibold text-gray-900 mt-2" id="VD_Transmission">—</p>
+              </div>
+
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Fuel Type</p>
+                <p class="text-sm font-semibold text-gray-900 mt-2" id="VD_FuelType">—</p>
+              </div>
+
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Electric / Hybrid</p>
+                <p class="text-sm font-semibold text-gray-900 mt-2" id="VD_ElectricHybrid">—</p>
+              </div>
+
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">4WD</p>
+                <p class="text-sm font-semibold text-gray-900 mt-2" id="VD_FourWD">—</p>
+              </div>
+
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 sm:col-span-2">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Notes</p>
+                <p class="text-sm font-semibold text-gray-900 mt-2 whitespace-pre-wrap" id="VD_Notes">—</p>
+              </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Listed Price</p>
+                <p class="text-lg font-extrabold text-emerald-700 mt-1" id="VD_CarValue">—</p>
+              </div>
+
+              <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Record Dates</p>
+                <p class="text-sm font-semibold text-gray-900 mt-2" id="VD_RecordDates">—</p>
+              </div>
+            </div>
+
+            <!-- Actions injected/controlled by JS -->
+            <div id="VD_Actions" class="mt-5">
+              <button id="VD_EditVehicleBtn" type="button"
+                class="w-full py-2.5 rounded-xl border border-gray-200 bg-white text-[10px] font-extrabold uppercase tracking-widest text-gray-700 hover:bg-gray-50">
+                <i class="fas fa-pen-to-square mr-2"></i> Edit Vehicle
+              </button>
+              <p id="VD_EditHint" class="text-[11px] text-gray-500 mt-2">
+                Editing is available only when the vehicle status is Available.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contract details -->
+        <div class="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h4 class="font-extrabold text-gray-900">Contract Details</h4>
+              <p class="text-xs text-gray-500 uppercase tracking-widest font-medium mt-1">
+                Sale summary, payments & completion
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Contract Value</p>
+              <p class="text-lg font-extrabold text-gray-900 mt-1" id="VD_ContractValue">—</p>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Discount</p>
+              <p class="text-sm font-extrabold text-gray-900 mt-2" id="VD_Discount">—</p>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Total Paid</p>
+              <p class="text-sm font-extrabold text-gray-900 mt-2" id="VD_TotalPaid">—</p>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Outstanding</p>
+              <p class="text-sm font-extrabold text-gray-900 mt-2" id="VD_Outstanding">—</p>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 sm:col-span-2">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Buyer</p>
+              <p class="text-sm font-extrabold text-gray-900 mt-2" id="VD_Buyer">—</p>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Plan Type</p>
+              <p class="text-sm font-extrabold text-gray-900 mt-2" id="VD_PlanType">—</p>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Plan Duration</p>
+              <p class="text-sm font-extrabold text-gray-900 mt-2" id="VD_PlanDuration">—</p>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Contract Open Date</p>
+              <p class="text-sm font-extrabold text-gray-900 mt-2" id="VD_OpenDate">—</p>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Completed Date</p>
+              <p class="text-sm font-extrabold text-gray-900 mt-2" id="VD_CompletedDate">—</p>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Monthly Amount</p>
+              <p class="text-sm font-extrabold text-gray-900 mt-2" id="VD_MonthlyAmount">—</p>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Payment Status</p>
+              <p class="text-sm font-extrabold text-gray-900 mt-2" id="VD_PaymentStatus">—</p>
+            </div>
+          </div>
+
+          <p class="text-[11px] font-bold text-red-600 hidden mt-4" id="VD_Error"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/stand.js"></script>
+</body>
+</html>

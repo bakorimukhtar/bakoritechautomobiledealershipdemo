@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | BakoriTech Automobiles</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; }
+
+    /* You can tweak these to match your brand */
+    .brand-gradient { background: linear-gradient(135deg, #111827, #0b1220); } /* dark slate */
+    .brand-accent { color: #f59e0b; } /* amber */
+
+    .logo-xl {
+      width: 430px;
+      height: auto;
+      transition: transform 0.5s ease;
+      /* If your logo is dark-on-light and you put it on dark bg,
+         you may want to keep it as-is (no invert). Remove these if it looks bad:
+         filter: brightness(0) invert(1);
+      */
+    }
+    .logo-xl:hover { transform: scale(1.03); }
+  </style>
+</head>
+
+<body class="bg-[#fff8f0] min-h-screen flex items-center justify-center p-6">
+  <div class="max-w-6xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row min-h-[700px]">
+
+    <div class="md:w-3/5 brand-gradient p-12 text-white flex flex-col justify-center items-center text-center relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+        <svg width="100%" height="100%">
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="1" />
+          </pattern>
+          <rect width="100%" height="100%" fill="url(#grid)" />
+        </svg>
+      </div>
+
+      <!-- Put your logo file beside index.html as logo.png -->
+      <img src="logo.png" alt="BakoriTech Automobiles" class="logo-xl mb-8 relative z-10" />
+
+      <div class="relative z-10">
+        <h2 class="text-4xl font-extrabold mb-2 tracking-tight">BAKORITECH</h2>
+        <p class="text-xl text-white/90 font-light tracking-widest uppercase">Automobiles Dealership Management</p>
+        <div class="mt-6 flex gap-4 justify-center">
+          <span class="px-3 py-1 bg-white/10 rounded-full text-xs border border-white/20">Dealership Portal</span>
+          <span class="px-3 py-1 bg-white/10 rounded-full text-xs border border-white/20">Staff Access</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="md:w-2/5 p-8 md:p-16 flex flex-col justify-center bg-white">
+      <div class="mb-10">
+        <h3 class="text-3xl font-bold text-gray-900">System Login</h3>
+        <p class="text-gray-500 mt-2">Authorized personnel access only</p>
+      </div>
+
+      <form id="loginForm" class="space-y-6">
+        <div class="group">
+          <label class="block text-sm font-semibold text-gray-700 mb-2 transition-colors">
+            Email
+          </label>
+          <input type="email" id="email" required
+            class="w-full px-5 py-4 rounded-2xl border border-gray-200 focus:ring-4 focus:ring-amber-500/10 focus:border-amber-500 outline-none transition-all bg-gray-50 focus:bg-white"
+            placeholder="name@bakoritech.com">
+        </div>
+
+        <div class="group">
+          <label class="block text-sm font-semibold text-gray-700 mb-2 transition-colors">
+            Password
+          </label>
+          <input type="password" id="password" required
+            class="w-full px-5 py-4 rounded-2xl border border-gray-200 focus:ring-4 focus:ring-amber-500/10 focus:border-amber-500 outline-none transition-all bg-gray-50 focus:bg-white"
+            placeholder="••••••••">
+        </div>
+
+        <div class="flex items-center justify-between py-2">
+          <label class="flex items-center text-sm text-gray-600 cursor-pointer">
+            <input id="rememberMe" type="checkbox" class="w-4 h-4 rounded border-gray-300 text-amber-500 focus:ring-amber-500 mr-2">
+            Keep me logged in
+          </label>
+          <a href="#" class="text-sm font-bold text-amber-600 hover:text-amber-800">Need Help?</a>
+        </div>
+
+        <button id="submitBtn" type="submit"
+          class="w-full bg-gray-900 text-white font-bold py-4 rounded-2xl shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all active:scale-95 text-lg">
+          Access Portal
+        </button>
+      </form>
+
+      <p id="errorMessage" class="mt-4 text-center text-red-500 text-sm hidden"></p>
+
+      <div class="mt-12 text-center">
+        <p class="text-xs text-gray-400">© 2026 BakoriTech Automobiles. All rights reserved.</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="login.js"></script>
+</body>
+</html>

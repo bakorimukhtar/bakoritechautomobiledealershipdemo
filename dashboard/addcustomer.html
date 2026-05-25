@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Customer & Vehicle Sale | BakoriTech Automobiles</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #f8fafc; }
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #111827; border-radius: 999px; }
+  </style>
+</head>
+
+<body class="min-h-screen bg-[#f8fafc]">
+  <header class="bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="customers.html"
+           class="inline-flex items-center px-4 py-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-900 text-[10px] font-bold uppercase tracking-widest transition-all">
+          <i class="fas fa-arrow-left mr-2"></i> Return to Customers
+        </a>
+
+        <div class="hidden sm:flex w-11 h-11 rounded-2xl bg-black items-center justify-center shadow-sm">
+          <i class="fas fa-user-plus text-white"></i>
+        </div>
+
+        <div>
+          <h1 class="text-lg lg:text-xl font-bold text-gray-900 tracking-tight">New Customer & Vehicle Sale</h1>
+          <p class="text-[10px] lg:text-xs text-gray-500 font-medium uppercase tracking-widest">
+            Capture biodata, select vehicle, apply discount & payment plan
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden md:flex items-center gap-3 px-3 py-2 rounded-2xl bg-gray-50 border border-gray-200">
+          <div id="user-initial"
+            class="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center font-extrabold text-sm">U</div>
+          <div class="leading-tight">
+            <p id="user-fullname" class="text-[11px] font-extrabold text-gray-900 uppercase truncate max-w-[180px]">Loading...</p>
+            <p id="user-role" class="text-[10px] font-semibold text-gray-500 uppercase tracking-widest">Loading...</p>
+          </div>
+        </div>
+
+        <button onclick="logout()"
+          class="inline-flex items-center px-4 py-2 rounded-xl bg-black hover:bg-gray-900 text-white text-[10px] font-bold uppercase tracking-widest transition-all">
+          <i class="fas fa-right-from-bracket mr-2"></i> Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 lg:px-8 py-6">
+    <form id="add-customer-form" class="space-y-6 custom-scrollbar">
+
+      <div id="form-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-4"></div>
+
+      <!-- Quick calculated summary -->
+      <section class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6">
+        <div class="flex items-start justify-between gap-4 flex-col lg:flex-row">
+          <div>
+            <h2 class="font-bold text-gray-900">Sale Summary</h2>
+            <p class="text-[11px] text-gray-500 uppercase tracking-widest font-semibold mt-1">
+              Auto-calculated from selected vehicle + discount + plan
+            </p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto">
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Original</p>
+              <p id="originalPricePreview" class="text-lg font-extrabold text-gray-900 mt-1">₦0</p>
+            </div>
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Discount</p>
+              <p id="discountPreview" class="text-lg font-extrabold text-red-600 mt-1">₦0</p>
+            </div>
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+              <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Final</p>
+              <p id="finalPricePreview" class="text-lg font-extrabold text-emerald-700 mt-1">₦0</p>
+            </div>
+          </div>
+        </div>
+        <p id="finalPriceWords" class="text-[11px] text-gray-500 mt-3">—</p>
+      </section>
+
+      <!-- A. Customer -->
+      <section class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6 space-y-4">
+        <h2 class="font-bold text-gray-900 flex items-center gap-2">
+          <i class="fas fa-id-card text-gray-900"></i>
+          <span>A. Customer Information</span>
+        </h2>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Surname *</label>
+            <input id="surname" type="text" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">First Name *</label>
+            <input id="firstName" type="text" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Other Name</label>
+            <input id="otherName" type="text" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none">
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Full Name (Auto)</label>
+            <input id="fullName" type="text" readonly class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl bg-gray-50">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Gender</label>
+            <select id="gender" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl bg-white focus:ring-2 focus:ring-black outline-none">
+              <option value="">Select...</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Date of Birth</label>
+            <input id="dob" type="date" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Marital Status</label>
+            <select id="maritalStatus" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl bg-white focus:ring-2 focus:ring-black outline-none">
+              <option value="">Select...</option>
+              <option>Single</option>
+              <option>Married</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Email</label>
+            <input id="email" type="email" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none">
+          </div>
+        </div>
+      </section>
+
+      <!-- B. Contact -->
+      <section class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6 space-y-4">
+        <h2 class="font-bold text-gray-900 flex items-center gap-2">
+          <i class="fas fa-phone text-gray-900"></i>
+          <span>B. Contact Information</span>
+        </h2>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Residential Address</label>
+          <textarea id="address" rows="3" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none"></textarea>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number *</label>
+            <input id="phone" type="text" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Alternate Phone</label>
+            <input id="altPhone" type="text" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none">
+          </div>
+        </div>
+      </section>
+
+      <!-- C. Next of Kin -->
+      <section class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6 space-y-4">
+        <div class="flex items-start justify-between gap-4 flex-col lg:flex-row">
+          <h2 class="font-bold text-gray-900 flex items-center gap-2">
+            <i class="fas fa-people-arrows text-gray-900"></i>
+            <span>C. Next of Kin</span>
+          </h2>
+          <p class="text-[11px] text-gray-500 uppercase tracking-widest font-semibold">
+            Recommended for contract records
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Full Name</label>
+            <input id="nokName" type="text" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Relationship</label>
+            <input id="nokRelationship" type="text" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none" placeholder="e.g. Brother, Spouse">
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number</label>
+            <input id="nokPhone" type="text" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Email</label>
+            <input id="nokEmail" type="email" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Address</label>
+          <textarea id="nokAddress" rows="3" class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none"></textarea>
+        </div>
+      </section>
+
+      <!-- D. Vehicle selection -->
+      <section class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6 space-y-4">
+        <h2 class="font-bold text-gray-900 flex items-center gap-2">
+          <i class="fas fa-car text-gray-900"></i>
+          <span>D. Vehicle Selection</span>
+        </h2>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Stand *</label>
+            <select id="standSelect" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl bg-white focus:ring-2 focus:ring-black outline-none">
+              <option value="">Loading stands...</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Available Vehicle (Stock Number) *</label>
+            <select id="vehicleSelect" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl bg-white focus:ring-2 focus:ring-black outline-none">
+              <option value="">Select stand first...</option>
+            </select>
+            <p class="text-[10px] text-gray-400 mt-1">Shows Available vehicles only.</p>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Original Price (₦)</label>
+            <input id="originalPrice" type="text" readonly class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl bg-gray-50 font-semibold">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Discount Amount (₦)</label>
+            <input id="discountAmount" type="text" readonly class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl bg-gray-50 font-semibold text-red-600">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Final Price (₦)</label>
+            <input id="finalPrice" type="text" readonly class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl bg-gray-50 font-semibold text-emerald-700">
+          </div>
+        </div>
+      </section>
+
+      <!-- E. Discount -->
+      <section class="bg-gray-50 border border-gray-200 rounded-[2rem] p-6 space-y-4">
+        <h2 class="font-bold text-gray-900 flex items-center gap-2">
+          <i class="fas fa-percent text-gray-900"></i>
+          <span>E. Apply Discount (Optional)</span>
+        </h2>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Discount Code</label>
+            <div class="flex gap-2">
+              <input id="discountCode" type="text"
+                class="flex-1 h-10 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none uppercase"
+                placeholder="e.g. BK-8H2K9P">
+              <button type="button" id="btn-apply-discount"
+                class="px-4 h-10 text-[10px] font-extrabold uppercase tracking-widest rounded-xl bg-black text-white hover:bg-gray-900">
+                Apply
+              </button>
+            </div>
+            <p id="discountInfo" class="text-xs mt-1"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- F. Payment plan -->
+      <section class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6 space-y-4">
+        <h2 class="font-bold text-gray-900 flex items-center gap-2">
+          <i class="fas fa-wallet text-gray-900"></i>
+          <span>F. Payment Plan</span>
+        </h2>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Payment Mode *</label>
+            <select id="paymentMode" class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl bg-white focus:ring-2 focus:ring-black outline-none">
+              <option value="FULL" selected>Full Payment</option>
+              <option value="INSTALLMENT">Installment Plan</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Installment Duration (months)</label>
+            <select id="installmentMonths" disabled class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl bg-white focus:ring-2 focus:ring-black outline-none">
+              <option value="">Select...</option>
+              <option value="3">3 months</option>
+              <option value="6">6 months</option>
+              <option value="12">12 months</option>
+              <option value="18">18 months</option>
+              <option value="24">24 months</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Monthly Amount (₦)</label>
+            <input id="monthlyAmount" type="text" readonly
+              class="w-full h-10 px-3 text-sm border border-gray-200 rounded-xl bg-gray-50 font-semibold text-sky-700">
+          </div>
+        </div>
+      </section>
+
+      <div class="flex justify-end gap-3 pt-2 pb-10">
+        <button type="button" onclick="window.location.href='customers.html'"
+          class="px-5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold uppercase tracking-widest text-gray-700 hover:bg-gray-100">
+          Cancel
+        </button>
+        <button type="submit" id="btn-save"
+          class="px-6 py-2.5 rounded-xl bg-black text-xs font-extrabold uppercase tracking-widest text-white hover:bg-gray-900">
+          Save Customer & Vehicle
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <script type="module" src="js/addcustomer.js"></script>
+</body>
+</html>

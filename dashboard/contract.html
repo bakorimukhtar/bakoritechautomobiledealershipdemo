@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contract | BakoriTech Automobiles</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #f8fafc; }
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #111827; border-radius: 999px; }
+  </style>
+</head>
+
+<body class="min-h-screen bg-[#f8fafc]">
+  <header class="bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 lg:px-8 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="customers.html"
+           class="inline-flex items-center px-4 py-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-900 text-[10px] font-bold uppercase tracking-widest transition-all">
+          <i class="fas fa-arrow-left mr-2"></i> Return to Customers
+        </a>
+
+        <div class="hidden sm:flex w-11 h-11 rounded-2xl bg-black items-center justify-center shadow-sm">
+          <i class="fas fa-file-signature text-white"></i>
+        </div>
+
+        <div class="min-w-0">
+          <h1 class="text-lg lg:text-xl font-bold text-gray-900 tracking-tight truncate">Contract Details</h1>
+          <p id="ContractSub" class="text-[10px] lg:text-xs text-gray-500 font-medium uppercase tracking-widest truncate">
+            Loading contract…
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden md:flex items-center gap-3 px-3 py-2 rounded-2xl bg-gray-50 border border-gray-200">
+          <div id="user-initial"
+            class="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center font-extrabold text-sm">U</div>
+          <div class="leading-tight">
+            <p id="user-fullname" class="text-[11px] font-extrabold text-gray-900 uppercase truncate max-w-[180px]">Loading...</p>
+            <p id="user-role" class="text-[10px] font-semibold text-gray-500 uppercase tracking-widest">Loading...</p>
+          </div>
+        </div>
+
+        <button onclick="logout()"
+          class="inline-flex items-center px-4 py-2 rounded-xl bg-black hover:bg-gray-900 text-white text-[10px] font-bold uppercase tracking-widest transition-all">
+          <i class="fas fa-right-from-bracket mr-2"></i> Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 lg:px-8 py-6 custom-scrollbar">
+    <div id="page-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-4 mb-5"></div>
+
+    <!-- Summary -->
+    <section class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6">
+      <div class="flex items-start justify-between gap-4 flex-col lg:flex-row">
+        <div class="min-w-0">
+          <h2 class="font-extrabold text-gray-900 truncate" id="ContractTitle">—</h2>
+          <p class="text-[11px] text-gray-500 uppercase tracking-widest font-semibold mt-1 truncate" id="ContractMeta">—</p>
+
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <span id="PillStatus" class="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-gray-100 text-gray-900 border border-gray-200">
+              —
+            </span>
+            <span id="PillPlan" class="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-gray-50 text-gray-700 border border-gray-200">
+              —
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto">
+          <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Contract price</p>
+            <p id="FinalPrice" class="text-lg font-extrabold text-emerald-700 mt-1">₦0</p>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Amount paid</p>
+            <p id="AmountPaid" class="text-lg font-extrabold text-gray-900 mt-1">₦0</p>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Outstanding</p>
+            <p id="Outstanding" class="text-lg font-extrabold text-red-600 mt-1">₦0</p>
+          </div>
+        </div>
+      </div>
+
+      <p id="DiscountLine" class="text-[11px] text-gray-500 mt-3">—</p>
+    </section>
+
+    <!-- Customer + Vehicle -->
+    <section class="grid lg:grid-cols-2 gap-6 mt-6">
+      <!-- Customer card -->
+      <div class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6">
+        <h3 class="font-extrabold text-gray-900 flex items-center gap-2">
+          <i class="fas fa-user text-gray-900"></i>
+          <span>Customer</span>
+        </h3>
+
+        <div class="mt-4 space-y-2">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Name</p>
+            <p id="C_Name" class="text-sm font-extrabold text-gray-900 text-right">—</p>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Customer ID</p>
+            <p id="C_Code" class="text-sm font-extrabold text-gray-900 text-right">—</p>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Phone</p>
+            <p id="C_Phone" class="text-sm font-semibold text-gray-900 text-right">—</p>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Email</p>
+            <p id="C_Email" class="text-sm font-semibold text-gray-900 text-right">—</p>
+          </div>
+        </div>
+
+        <div class="mt-5 flex justify-end">
+          <a id="BtnCustomerProfile"
+             class="px-4 py-2 rounded-xl border border-gray-200 bg-white text-[10px] font-extrabold uppercase tracking-widest text-gray-700 hover:bg-gray-50"
+             href="customers.html">
+            <i class="fas fa-id-card mr-2"></i> View profile
+          </a>
+        </div>
+      </div>
+
+      <!-- Vehicle card -->
+      <div class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6">
+        <h3 class="font-extrabold text-gray-900 flex items-center gap-2">
+          <i class="fas fa-car text-gray-900"></i>
+          <span>Vehicle</span>
+        </h3>
+
+        <div class="mt-4 space-y-2">
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Stock</p>
+            <p id="V_Stock" class="text-sm font-extrabold text-gray-900 text-right">—</p>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Vehicle</p>
+            <p id="V_Name" class="text-sm font-semibold text-gray-900 text-right">—</p>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Year</p>
+            <p id="V_Year" class="text-sm font-semibold text-gray-900 text-right">—</p>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Transmission / Fuel</p>
+            <p id="V_Engine" class="text-sm font-semibold text-gray-900 text-right">—</p>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Status</p>
+            <p id="V_Status" class="text-sm font-extrabold text-gray-900 text-right">—</p>
+          </div>
+        </div>
+
+        <div class="mt-5">
+          <div id="V_Images" class="grid grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Payments / Transactions -->
+    <section class="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6 mt-6">
+      <div class="flex items-start justify-between gap-3 flex-col sm:flex-row">
+        <div>
+          <h3 class="font-extrabold text-gray-900 flex items-center gap-2">
+            <i class="fas fa-wallet text-gray-900"></i>
+            <span>Payments / Transactions</span>
+          </h3>
+          <p class="text-[11px] text-gray-500 uppercase tracking-widest font-semibold mt-1">
+            Records under this contract
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnRecordPayment"
+            class="px-4 h-10 rounded-xl bg-black text-white text-[10px] font-extrabold uppercase tracking-widest hover:bg-gray-900">
+            <i class="fas fa-plus mr-2"></i> Record Payment
+          </button>
+
+          <button id="btnRefresh"
+            class="px-4 h-10 rounded-xl border border-gray-200 bg-white text-[10px] font-extrabold uppercase tracking-widest text-gray-700 hover:bg-gray-50">
+            <i class="fas fa-rotate mr-2"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <div id="pay-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-4 mt-4"></div>
+
+      <div class="overflow-x-auto mt-4">
+        <table class="min-w-full text-sm">
+          <thead>
+            <tr class="text-[10px] uppercase tracking-widest text-gray-500">
+              <th class="text-left py-3 px-3">Date</th>
+              <th class="text-left py-3 px-3">Amount</th>
+              <th class="text-left py-3 px-3">Method</th>
+              <th class="text-left py-3 px-3">Invoice</th>
+              <th class="text-left py-3 px-3">Reference</th>
+              <th class="text-left py-3 px-3">Notes</th>
+              <th class="text-right py-3 px-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tbPayments" class="divide-y divide-gray-100"></tbody>
+        </table>
+      </div>
+
+      <div id="paymentsEmpty" class="hidden text-center py-14">
+        <div class="w-20 h-20 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center mx-auto mb-4">
+          <i class="fas fa-receipt text-3xl text-gray-300"></i>
+        </div>
+        <p class="font-extrabold text-gray-800">No payments yet</p>
+        <p class="text-xs text-gray-400 mt-2">Payments for this contract will appear here.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Record Payment Modal -->
+  <div id="PayModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-3 sm:p-4">
+    <div class="w-full max-w-3xl bg-white rounded-[2rem] border border-gray-100 shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-gray-100 flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <p class="text-[10px] font-extrabold uppercase tracking-widest text-gray-500">Record payment</p>
+          <h3 id="PM_Title" class="text-lg sm:text-xl font-extrabold text-gray-900 truncate">—</h3>
+          <p id="PM_Sub" class="text-[11px] text-gray-500 mt-1 truncate">—</p>
+        </div>
+
+        <button id="btnClosePayModal" class="w-10 h-10 rounded-xl border border-gray-200 bg-white hover:bg-gray-50">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 max-h-[75vh] overflow-y-auto">
+        <div id="PM_Error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3 mb-4"></div>
+
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Contract price</p>
+            <p id="PM_Final" class="text-lg font-extrabold text-emerald-700 mt-1">₦0</p>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Paid</p>
+            <p id="PM_Paid" class="text-lg font-extrabold text-gray-900 mt-1">₦0</p>
+          </div>
+          <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Outstanding</p>
+            <p id="PM_Out" class="text-lg font-extrabold text-red-600 mt-1">₦0</p>
+          </div>
+        </div>
+
+        <div class="mt-5 grid lg:grid-cols-2 gap-4">
+          <div class="bg-white border border-gray-200 rounded-2xl p-4">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Payment details</p>
+
+            <label class="block text-xs font-semibold text-gray-700 mt-3">Amount</label>
+            <input id="PM_Amount"
+              class="w-full h-11 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none"
+              placeholder="e.g. 150,000" inputmode="numeric" />
+
+            <p id="PM_AmountWords" class="text-[11px] text-gray-500 mt-2">—</p>
+
+            <div class="grid grid-cols-2 gap-3 mt-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-700">Payment date</label>
+                <input id="PM_Date" type="date"
+                  class="w-full h-11 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-700">Method</label>
+                <select id="PM_Method"
+                  class="w-full h-11 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none">
+                  <option value="">Select…</option>
+                  <option>Cash</option>
+                  <option>Transfer</option>
+                  <option>POS</option>
+                  <option>Bank Deposit</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="block text-xs font-semibold text-gray-700 mt-4">Reference</label>
+            <input id="PM_Ref"
+              class="w-full h-11 px-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none"
+              placeholder="Optional reference" />
+
+            <label class="block text-xs font-semibold text-gray-700 mt-4">Notes</label>
+            <textarea id="PM_Notes" rows="3"
+              class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-black outline-none"
+              placeholder="Optional notes..."></textarea>
+          </div>
+
+          <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Contract snapshot</p>
+            <div class="mt-3 space-y-2 text-sm">
+              <div class="flex justify-between gap-3">
+                <span class="text-gray-500">Contract</span>
+                <span id="PM_ContractCode" class="font-extrabold text-gray-900 text-right">—</span>
+              </div>
+              <div class="flex justify-between gap-3">
+                <span class="text-gray-500">Customer</span>
+                <span id="PM_Customer" class="font-semibold text-gray-900 text-right">—</span>
+              </div>
+              <div class="flex justify-between gap-3">
+                <span class="text-gray-500">Vehicle</span>
+                <span id="PM_Vehicle" class="font-semibold text-gray-900 text-right">—</span>
+              </div>
+              <div class="flex justify-between gap-3">
+                <span class="text-gray-500">Discount</span>
+                <span id="PM_Discount" class="font-semibold text-gray-900 text-right">—</span>
+              </div>
+            </div>
+
+            <div class="mt-4 p-4 bg-white border border-gray-200 rounded-2xl">
+              <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">Rules</p>
+              <p class="text-[11px] text-gray-600 mt-2">
+                Overpayment is blocked. If outstanding becomes ₦0, the contract is automatically marked Completed.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-5 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <button id="btnCancelPay"
+          class="px-5 py-2.5 rounded-xl border border-gray-200 bg-white text-[10px] font-extrabold uppercase tracking-widest text-gray-700 hover:bg-gray-50">
+          Cancel
+        </button>
+
+        <button id="btnSavePayment"
+          class="px-5 py-2.5 rounded-xl bg-black text-white text-[10px] font-extrabold uppercase tracking-widest hover:bg-gray-900">
+          <i class="fas fa-file-invoice mr-2"></i> Record & Generate Invoice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/contract.js"></script>
+</body>
+</html>

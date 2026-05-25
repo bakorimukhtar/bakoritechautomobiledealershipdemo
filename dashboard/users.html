@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Management | BakoriTech Automobiles</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body { font-family: 'Poppins', sans-serif; background-color: #f8fafc; }
+    .brand-gradient { background: linear-gradient(135deg, #0b0f17, #000000); }
+    .sidebar { transition: transform 0.3s ease; }
+
+    .nav-link { color: rgba(255,255,255,0.70); transition: all 0.2s ease; border-left: 4px solid transparent; }
+    .nav-link:hover, .nav-link.active { background-color: rgba(255,255,255,0.08); color: #fff; border-left-color: #fff; }
+
+    .table-container { scrollbar-width: thin; }
+    .logo-sm { width: 64px; height: auto; filter: grayscale(1) contrast(1.1); }
+    .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #111827; border-radius: 999px; }
+  </style>
+</head>
+
+<body class="flex h-screen overflow-hidden">
+  <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar"
+    class="sidebar w-72 flex-shrink-0 flex flex-col z-50 fixed inset-y-0 left-0 lg:relative lg:translate-x-0 -translate-x-full shadow-2xl lg:shadow-none brand-gradient text-white overflow-hidden">
+
+    <!-- subtle grid pattern -->
+    <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+      <svg width="100%" height="100%">
+        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="1" />
+        </pattern>
+        <rect width="100%" height="100%" fill="url(#grid)" />
+      </svg>
+    </div>
+
+    <div class="relative z-10 p-6 border-b border-white/10">
+      <div class="flex items-center justify-center gap-3">
+        <img src="../logo.png" alt="BakoriTech" class="logo-sm" />
+        <div class="text-left">
+          <h2 class="text-white text-lg font-extrabold tracking-widest uppercase">BakoriTech</h2>
+          <p class="text-[10px] text-white/70 uppercase tracking-widest -mt-0.5">Automobiles Dealership</p>
+        </div>
+      </div>
+      <div class="mt-4 flex justify-center gap-2">
+        <span class="px-3 py-1 bg-white/10 rounded-full text-[10px] border border-white/10 uppercase tracking-widest">
+          Dealership Portal
+        </span>
+        <span class="px-3 py-1 bg-white/10 rounded-full text-[10px] border border-white/10 uppercase tracking-widest">
+          Staff Access
+        </span>
+      </div>
+    </div>
+
+    <nav class="relative z-10 flex-1 mt-4 space-y-1 px-3 overflow-y-auto pb-3">
+      <a href="dashboard.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-th-large w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Dashboard</span>
+      </a>
+
+      <a href="vehicles.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-car w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Vehicle Inventory</span>
+      </a>
+
+      <a href="customers.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-users w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Customers</span>
+      </a>
+
+      <a href="sales.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-file-invoice-dollar w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Sales</span>
+      </a>
+
+      <a href="payments.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-wallet w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Installments &amp; Payments</span>
+      </a>
+
+      <a href="reports.html" class="nav-link flex items-center px-4 py-3 rounded-xl mb-1" data-role="all">
+        <i class="fas fa-chart-line w-5 text-center"></i>
+        <span class="ml-3 text-sm font-medium">Reports</span>
+      </a>
+
+      <div class="pt-4 mt-4 border-t border-white/10">
+        <a href="users.html" class="nav-link active flex items-center px-4 py-3 rounded-xl mb-1" data-role="Director">
+          <i class="fas fa-user-shield w-5 text-center"></i>
+          <span class="ml-3 text-sm font-medium">User Management</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="relative z-10 m-4 p-4 bg-white/5 rounded-2xl border border-white/10">
+      <div class="flex items-center mb-3">
+        <div id="user-initial"
+          class="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center font-bold shadow-lg text-lg">
+          U
+        </div>
+        <div class="ml-3 overflow-hidden">
+          <p id="user-fullname" class="text-xs font-bold text-white truncate uppercase tracking-tight">Loading...</p>
+          <p id="user-role" class="text-[10px] text-white/70 font-medium tracking-wider uppercase opacity-90">Loading...</p>
+        </div>
+      </div>
+      <button onclick="logout()"
+        class="w-full flex items-center justify-center gap-2 py-2 bg-white/10 text-white text-[10px] font-bold uppercase tracking-widest rounded-lg hover:bg-white hover:text-black transition-all">
+        <i class="fas fa-sign-out-alt"></i> Logout System
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+    <!-- HEADER -->
+    <header class="bg-white/80 backdrop-blur-md h-20 flex-shrink-0 flex items-center justify-between px-4 lg:px-8 border-b border-gray-100 sticky top-0 z-30">
+      <div class="flex items-center">
+        <button id="mobile-toggle" class="lg:hidden p-2 text-gray-500 hover:text-black mr-2">
+          <i class="fas fa-bars-staggered text-xl"></i>
+        </button>
+
+        <div class="flex items-center gap-4">
+          <div class="w-11 h-11 rounded-2xl bg-black flex items-center justify-center">
+            <i class="fas fa-user-shield text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold text-gray-900">User Management</h1>
+            <p class="text-[10px] text-gray-500 font-medium uppercase tracking-widest">
+              Manage system users, roles and web access
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="BtnNewUser"
+          class="bg-black hover:bg-gray-900 text-white px-5 py-2.5 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all flex items-center gap-2">
+          <i class="fas fa-user-plus"></i>
+          <span>Add New User</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="flex-1 overflow-y-auto p-4 lg:p-6 custom-scrollbar space-y-6">
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <!-- FORM -->
+        <div class="xl:col-span-1 bg-white rounded-[2rem] border border-gray-100 shadow-sm p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-gray-900 flex items-center gap-2">
+              <i class="fas fa-user-edit text-gray-900"></i>
+              <span>Create / Edit User</span>
+            </h3>
+            <span id="FormMode"
+              class="text-[10px] px-2 py-1 rounded-full bg-gray-100 text-gray-600 font-semibold uppercase tracking-widest">
+              New
+            </span>
+          </div>
+
+          <input type="hidden" id="UserId" />
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">Full Name *</label>
+              <input id="TxtFullName" type="text"
+                class="w-full h-10 px-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+                placeholder="Full name">
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">Username *</label>
+              <input id="TxtUsername" type="text"
+                class="w-full h-10 px-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+                placeholder="Unique username">
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">Email *</label>
+              <input id="TxtEmail" type="email"
+                class="w-full h-10 px-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+                placeholder="Email address">
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">Role *</label>
+              <select id="CmbRole"
+                class="w-full h-10 px-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black">
+                <option value="">Select role</option>
+                <option value="Director">Director</option>
+                <option value="Staff">Staff</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">Allow Web Access</label>
+              <div class="w-full h-10 px-3 flex items-center border border-gray-200 rounded-lg bg-gray-50">
+                <input id="ChkWebAccess" type="checkbox" class="mr-2">
+                <span class="text-sm text-gray-800">User can login to this web portal</span>
+              </div>
+            </div>
+
+            <div id="PasswordRow">
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">Initial Password *</label>
+              <input id="TxtPassword" type="password"
+                class="w-full h-10 px-3 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
+                placeholder="Set initial password">
+              <p class="mt-1 text-[10px] text-gray-400">
+                For existing users leave blank to keep current password.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex justify-between items-center pt-3">
+            <button id="BtnClearForm"
+              class="px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-[10px] font-semibold uppercase tracking-widest text-gray-700 hover:bg-gray-100">
+              <i class="fas fa-broom mr-1"></i> Clear
+            </button>
+
+            <div class="flex gap-2">
+              <button id="BtnResetPassword"
+                class="hidden px-4 py-2.5 rounded-xl bg-gray-900 text-[10px] font-semibold uppercase tracking-widest text-white hover:bg-black">
+                <i class="fas fa-key mr-1"></i> Reset Password
+              </button>
+
+              <button id="BtnSaveUser"
+                class="px-5 py-2.5 rounded-xl bg-black text-[10px] font-bold uppercase tracking-widest text-white hover:bg-gray-900 flex items-center gap-2">
+                <i class="fas fa-save"></i> Save User
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- USERS TABLE -->
+        <div class="xl:col-span-2 bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
+          <div class="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-50">
+            <div class="flex items-center gap-3">
+              <h3 class="text-sm font-bold text-gray-900 flex items-center gap-2">
+                <i class="fas fa-users-cog text-gray-900"></i>
+                <span>Registered Users</span>
+              </h3>
+              <span id="UsersCount"
+                class="inline-flex items-center px-3 py-1 rounded-md bg-black text-[11px] font-bold text-white">
+                0
+              </span>
+            </div>
+
+            <input type="text" id="TxtSearchUsers"
+              class="hidden md:block px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-black"
+              placeholder="Search name, username, role...">
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead class="bg-gray-50/60 text-gray-600 font-semibold uppercase border-b">
+                <tr>
+                  <th class="px-4 py-3">ID</th>
+                  <th class="px-4 py-3">Full Name</th>
+                  <th class="px-4 py-3">Username</th>
+                  <th class="px-4 py-3">Email</th>
+                  <th class="px-4 py-3">Role</th>
+                  <th class="px-4 py-3 text-center">Web</th>
+                  <th class="px-4 py-3 text-center">Actions</th>
+                </tr>
+              </thead>
+
+              <tbody id="UsersTableBody" class="divide-y divide-gray-50">
+                <tr>
+                  <td colspan="7" class="py-6 text-center text-gray-400 text-sm">
+                    Loading users...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-4 text-[10px] text-gray-400">
+            Tip: Only the Director can access this module.
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center pt-2">
+        <p class="text-xs text-gray-400">© 2026 BakoriTech Automobiles. All rights reserved.</p>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/users.js"></script>
+</body>
+</html>
